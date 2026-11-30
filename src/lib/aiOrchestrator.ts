@@ -3,6 +3,7 @@ import { AI_TOOLS } from "@/lib/aiTools";
 import { getConversationWithMessages } from "@/lib/conversations";
 import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { hoursBlock } from "@/lib/branchHours";
 import { sendTextMessage } from "@/lib/whatsapp";
 import { ConversationChannel, MessageDirection, MessageType } from "@prisma/client";
 
@@ -163,6 +164,11 @@ export async function runAiTurn(conversationId: string): Promise<void> {
         "\nفقط PENDING قيد المتابعة؛ NEEDS_REVIEW = رد يحتاج مراجعة بشرية؛ CANCELLED = لم يصل أو أُلغي.";
     }
   }
+  const activeBranches: { name: string; whatsappNumber: string | null }[] = await prisma.branch.findMany({
+    where: { status: "ACTIVE" },
+    select: { name: true, whatsappNumber: true },
+  });
+  inquiryBlock += hoursBlock(activeBranches);
   const system = `${baseSystem}${inquiryBlock}\n\nمعرّف المحادثة الحالية (conversationId): ${conversationId}\nاستخدم هذه القيمة بالضبط في كل أداة تطلب conversationId، ومنها send_whatsapp_message.`;
 
   for (let iteration = 0; iteration < MAX_TOOL_ITERATIONS; iteration++) {

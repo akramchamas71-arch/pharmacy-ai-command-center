@@ -58,6 +58,7 @@ import { prisma } from "@/lib/prisma";
 import { appendInboundMessage } from "@/lib/conversations";
 import { sendTextMessage, sendBusinessMessage, WHATSAPP_TEMPLATES } from "@/lib/whatsapp";
 import { logAudit } from "@/lib/audit";
+import { branchStatus } from "@/lib/branchHours";
 import { CarelinkInquiryStatus, MessageType } from "@prisma/client";
 
 /**
@@ -332,6 +333,8 @@ export async function sweepCarelinkInquiries(): Promise<{ reminded: number; gave
     for (const r of rows) {
       try {
         if (r.status === CarelinkInquiryStatus.NEEDS_REVIEW && looksUnavailable(r.rawReply ?? "")) continue;
+        // Closed pharmacy: no reminders and no give-up while it is closed (owner's hours table).
+        if (!branchStatus(r.branch).open) continue;
         const entity = `CarelinkInquiry:${r.id}`;
         const reminder = await prisma.auditLog.findFirst({
           where: { action: "carelink.inquiry.reminder", entity },

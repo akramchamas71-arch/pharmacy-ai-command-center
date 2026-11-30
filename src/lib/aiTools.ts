@@ -1,3 +1,4 @@
+import { branchStatus } from "@/lib/branchHours";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS, PermissionKey, hasPermission } from "@/lib/rbac";
@@ -333,7 +334,10 @@ async function assign_pharmacy(input: unknown, context?: AiToolContext) {
     : candidates;
 
   const productIds = items.map((i) => i.productId);
-  for (const branch of ordered) {
+  // Open pharmacies first; a closed one is only returned (flagged) when no open one has the items.
+  const isOpen = (b: { name: string; whatsappNumber: string | null }) => branchStatus(b).open;
+  const byHours = [...ordered.filter(isOpen), ...ordered.filter((b: { name: string; whatsappNumber: string | null }) => !isOpen(b))];
+  for (const branch of byHours) {
     const inventory = await prisma.inventory.findMany({
       where: { branchId: branch.id, productId: { in: productIds } },
     });
@@ -346,6 +350,9 @@ async function assign_pharmacy(input: unknown, context?: AiToolContext) {
         branchId: branch.id,
         branchName: branch.name,
         restrictedToBekaaBranches: region.known && region.bekaa,
+        ...(branchStatus(branch).open
+          ? {}
+          : { closedNow: true, opensAt: branchStatus(branch).opensAt, note: "الصيدلية الوحيدة التي عندها الصنف مغلقة الآن — لا ترسل لها؛ أخبر الزبون متى تفتح." }),
         region: region.known ? (region.bekaa ? "BEKAA" : "BEIRUT") : "UNKNOWN",
         // Surfaced here too (not just inside create_delivery's error) so the AI can mention it
         // while still talking through the order, before create_delivery is even called — see
@@ -491,6 +498,13 @@ async function request_branch_reservation(input: unknown, context?: AiToolContex
   if (!branch) throw new NotFoundError(`لا يوجد فرع بهذا المعرّف: ${branchId}`);
   if (!branch.whatsappNumber) {
     throw new BusinessRuleError(`الفرع "${branch.name}" لا يملك رقم واتساب مسجّلاً — لا يمكن إرسال طلب حجز إليه تلقائياً.`);
+  }
+  // Owner's rule (30 Nov 2026): never message a closed pharmacy — nobody answers and the customer waits.
+  const hours = branchStatus(branch);
+  if (!hours.open) {
+    throw new BusinessRuleError(
+      `الصيدلية "${branch.name}" مغلقة الآن (الدوام: ${hours.hours}) وتفتح ${hours.opensAt}. لم يُرسل شيء. اختر صيدلية مفتوحة إن وُجدت، وإلا أخبر الزبون بصدق أن الصيدلية مغلقة وتفتح ${hours.opensAt}.`
+    );
   }
 
   const product = await prisma.product.findUnique({ where: { id: productId } });
