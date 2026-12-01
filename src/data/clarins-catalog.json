@@ -6,9 +6,9 @@
     "cat": "face",
     "price": 50,
     "cost": 33.79,
-    "image": "/clarins/c01-v2-1-hd.jpg",
+    "image": "/official/c01.jpg",
     "images": [
-      "/clarins/c01-v2-1-hd.jpg"
+      "/official/c01.jpg"
     ],
     "brand": "CLARINS"
   },
@@ -34,10 +34,9 @@
     "cat": "face",
     "price": 66,
     "cost": 44.6,
-    "image": "/clarins/c03-v2-1-hd.jpg",
+    "image": "/official/c03.jpg",
     "images": [
-      "/clarins/c03-v2-1-hd.jpg",
-      "/clarins/c03-v2-2-hd.jpg"
+      "/official/c03.jpg"
     ],
     "brand": "CLARINS",
     "shades": "105N · 112C"
@@ -93,10 +92,9 @@
     "cat": "face",
     "price": 53,
     "cost": 35.81,
-    "image": "/clarins/c07-v2-1-hd.jpg",
+    "image": "/official/c07.jpg",
     "images": [
-      "/clarins/c07-v2-1-hd.jpg",
-      "/clarins/c07-v2-2-hd.jpg"
+      "/official/c07.jpg"
     ],
     "brand": "CLARINS",
     "shades": "01 · 02 · 03 · 05"
@@ -150,9 +148,9 @@
     "cat": "eyes",
     "price": 48,
     "cost": 32.43,
-    "image": "/clarins/c11-v2-1-hd.jpg",
+    "image": "/official/c11.jpg",
     "images": [
-      "/clarins/c11-v2-1-hd.jpg"
+      "/official/c11.jpg"
     ],
     "brand": "CLARINS"
   },
