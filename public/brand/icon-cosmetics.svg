@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7ecee"/><stop offset="1" stop-color="#ecd3d8"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c9a46a"/><stop offset=".5" stop-color="#f1dcae"/><stop offset="1" stop-color="#b88f55"/></linearGradient>
+    <linearGradient id="bottle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c3ca"/><stop offset="1" stop-color="#b8737f"/></linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#bg)"/>
+  <!-- serum bottle -->
+  <rect x="30" y="50" width="30" height="44" rx="8" fill="url(#bottle)" stroke="#7d4650" stroke-width="2.5"/>
+  <rect x="38" y="38" width="14" height="13" rx="3" fill="url(#gold)" stroke="#7d4650" stroke-width="2"/>
+  <ellipse cx="45" cy="33" rx="6" ry="6" fill="#7d4650"/>
+  <rect x="35" y="62" width="20" height="14" rx="3" fill="#fff" opacity=".85"/>
+  <!-- lipstick -->
+  <rect x="68" y="66" width="20" height="28" rx="3" fill="url(#gold)" stroke="#7d4650" stroke-width="2.5"/>
+  <rect x="71" y="52" width="14" height="15" fill="#fff" stroke="#7d4650" stroke-width="2"/>
+  <path d="M71 52V40l14-8v20z" fill="#9e5f69" stroke="#7d4650" stroke-width="2" stroke-linejoin="round"/>
+  <!-- sparkles -->
+  <path d="M92 24l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#c9a46a"/>
+  <path d="M24 30l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#c9a46a"/>
+</svg>

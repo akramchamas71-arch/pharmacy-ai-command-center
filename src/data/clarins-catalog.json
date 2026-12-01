@@ -6,9 +6,9 @@
 "cat": "face",
 "price": 50,
 "cost": 33.79,
-"image": "/clarins/c01-v2-1.jpg",
+"image": "/clarins/c01-v2-1-hd.jpg",
 "images": [
-"/clarins/c01-v2-1.jpg"
+"/clarins/c01-v2-1-hd.jpg"
 ],
 "brand": "CLARINS"
 },
@@ -19,10 +19,10 @@
 "cat": "face",
 "price": 66,
 "cost": 44.6,
-"image": "/clarins/c02-v2-1.jpg",
+"image": "/clarins/c02-v2-1-hd.jpg",
 "images": [
-"/clarins/c02-v2-1.jpg",
-"/clarins/c02-v2-2.jpg"
+"/clarins/c02-v2-1-hd.jpg",
+"/clarins/c02-v2-2-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "108W · 110.5W · 113C"
@@ -34,10 +34,10 @@
 "cat": "face",
 "price": 66,
 "cost": 44.6,
-"image": "/clarins/c03-v2-1.jpg",
+"image": "/clarins/c03-v2-1-hd.jpg",
 "images": [
-"/clarins/c03-v2-1.jpg",
-"/clarins/c03-v2-2.jpg"
+"/clarins/c03-v2-1-hd.jpg",
+"/clarins/c03-v2-2-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "105N · 112C"
@@ -49,11 +49,11 @@
 "cat": "face",
 "price": 52,
 "cost": 35.14,
-"image": "/clarins/c04-v2-1.jpg",
+"image": "/clarins/c04-v2-1-hd.jpg",
 "images": [
-"/clarins/c04-v2-1.jpg",
-"/clarins/c04-v2-2.jpg",
-"/clarins/c04-v2-3.jpg"
+"/clarins/c04-v2-1-hd.jpg",
+"/clarins/c04-v2-2-hd.jpg",
+"/clarins/c04-v2-3-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "03 · 03.5 · 06"
@@ -65,11 +65,11 @@
 "cat": "face",
 "price": 49,
 "cost": 33.1,
-"image": "/clarins/c05-v2-1.jpg",
+"image": "/clarins/c05-v2-1-hd.jpg",
 "images": [
-"/clarins/c05-v2-1.jpg",
-"/clarins/c05-v2-2.jpg",
-"/clarins/c05-v2-3.jpg"
+"/clarins/c05-v2-1-hd.jpg",
+"/clarins/c05-v2-2-hd.jpg",
+"/clarins/c05-v2-3-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "01 · 02.5 · 03"
@@ -81,9 +81,9 @@
 "cat": "face",
 "price": 42,
 "cost": 28.38,
-"image": "/clarins/c06-v2-1.jpg",
+"image": "/clarins/c06-v2-1-hd.jpg",
 "images": [
-"/clarins/c06-v2-1.jpg"
+"/clarins/c06-v2-1-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "00 · 01 · 03"
@@ -95,10 +95,10 @@
 "cat": "face",
 "price": 53,
 "cost": 35.81,
-"image": "/clarins/c07-v2-1.jpg",
+"image": "/clarins/c07-v2-1-hd.jpg",
 "images": [
-"/clarins/c07-v2-1.jpg",
-"/clarins/c07-v2-2.jpg"
+"/clarins/c07-v2-1-hd.jpg",
+"/clarins/c07-v2-2-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "01 · 02 · 03 · 05"
@@ -110,9 +110,9 @@
 "cat": "face",
 "price": 56,
 "cost": 37.84,
-"image": "/clarins/c08-v2-1.jpg",
+"image": "/clarins/c08-v2-1-hd.jpg",
 "images": [
-"/clarins/c08-v2-1.jpg"
+"/clarins/c08-v2-1-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "01 · 03"
@@ -124,9 +124,9 @@
 "cat": "face",
 "price": 65,
 "cost": 43.92,
-"image": "/clarins/c09-v2-1.jpg",
+"image": "/clarins/c09-v2-1-hd.jpg",
 "images": [
-"/clarins/c09-v2-1.jpg"
+"/clarins/c09-v2-1-hd.jpg"
 ],
 "brand": "CLARINS"
 },
@@ -137,10 +137,10 @@
 "cat": "eyes",
 "price": 47,
 "cost": 31.76,
-"image": "/clarins/c10-v2-1.jpg",
+"image": "/clarins/c10-v2-1-hd.jpg",
 "images": [
-"/clarins/c10-v2-1.jpg",
-"/clarins/c10-v2-2.jpg"
+"/clarins/c10-v2-1-hd.jpg",
+"/clarins/c10-v2-2-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "03 (+ Wonder Volume XXL 01)"
@@ -152,9 +152,9 @@
 "cat": "eyes",
 "price": 48,
 "cost": 32.43,
-"image": "/clarins/c11-v2-1.jpg",
+"image": "/clarins/c11-v2-1-hd.jpg",
 "images": [
-"/clarins/c11-v2-1.jpg"
+"/clarins/c11-v2-1-hd.jpg"
 ],
 "brand": "CLARINS"
 },
@@ -165,10 +165,10 @@
 "cat": "lips",
 "price": 34,
 "cost": 22.97,
-"image": "/clarins/c12-v2-2.jpg",
+"image": "/clarins/c12-v2-2-hd.jpg",
 "images": [
-"/clarins/c12-v2-2.jpg",
-"/clarins/c12-v2-1.jpg"
+"/clarins/c12-v2-2-hd.jpg",
+"/clarins/c12-v2-1-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "02 · 04 · 05 · 08 · 09 · 16 · 17 · 21 · 22 · 24"
@@ -180,9 +180,9 @@
 "cat": "lips",
 "price": 35,
 "cost": 23.64,
-"image": "/clarins/c13-v2-1.jpg",
+"image": "/clarins/c13-v2-1-hd.jpg",
 "images": [
-"/clarins/c13-v2-1.jpg"
+"/clarins/c13-v2-1-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "742C · 744C"
@@ -197,7 +197,7 @@
 "image": "/clarins/c14-v2-1.jpg",
 "images": [
 "/clarins/c14-v2-1.jpg",
-"/clarins/c14-v2-2.jpg"
+"/clarins/c14-v2-2-hd.jpg"
 ],
 "brand": "CLARINS",
 "shades": "742 · 757"
@@ -210,9 +210,9 @@
 "cat": "cleanse",
 "price": 58,
 "cost": 43.16,
-"image": "/clinique/q01-v2-1.jpg",
+"image": "/clinique/q01-v2-1-hd.jpg",
 "images": [
-"/clinique/q01-v2-1.jpg"
+"/clinique/q01-v2-1-hd.jpg"
 ]
 },
 {
@@ -223,9 +223,9 @@
 "cat": "cleanse",
 "price": 60,
 "cost": 45.0,
-"image": "/clinique/q02-v2-1.jpg",
+"image": "/clinique/q02-v2-1-hd.jpg",
 "images": [
-"/clinique/q02-v2-1.jpg"
+"/clinique/q02-v2-1-hd.jpg"
 ]
 },
 {
@@ -236,9 +236,9 @@
 "cat": "cleanse",
 "price": 40,
 "cost": 30.0,
-"image": "/clinique/q03-v2-1.jpg",
+"image": "/clinique/q03-v2-1-hd.jpg",
 "images": [
-"/clinique/q03-v2-1.jpg"
+"/clinique/q03-v2-1-hd.jpg"
 ]
 },
 {
@@ -249,9 +249,9 @@
 "cat": "cleanse",
 "price": 42,
 "cost": 31.5,
-"image": "/clinique/q04-v2-1.jpg",
+"image": "/clinique/q04-v2-1-hd.jpg",
 "images": [
-"/clinique/q04-v2-1.jpg"
+"/clinique/q04-v2-1-hd.jpg"
 ]
 },
 {
@@ -262,9 +262,9 @@
 "cat": "cleanse",
 "price": 45,
 "cost": 33.75,
-"image": "/clinique/q05-v2-1.jpg",
+"image": "/clinique/q05-v2-1-hd.jpg",
 "images": [
-"/clinique/q05-v2-1.jpg"
+"/clinique/q05-v2-1-hd.jpg"
 ]
 },
 {
@@ -275,9 +275,9 @@
 "cat": "cleanse",
 "price": 55,
 "cost": 41.25,
-"image": "/clinique/q06-v2-1.jpg",
+"image": "/clinique/q06-v2-1-hd.jpg",
 "images": [
-"/clinique/q06-v2-1.jpg"
+"/clinique/q06-v2-1-hd.jpg"
 ]
 },
 {
@@ -288,9 +288,9 @@
 "cat": "cleanse",
 "price": 75,
 "cost": 56.25,
-"image": "/clinique/q07-v2-1.jpg",
+"image": "/clinique/q07-v2-1-hd.jpg",
 "images": [
-"/clinique/q07-v2-1.jpg"
+"/clinique/q07-v2-1-hd.jpg"
 ]
 },
 {
@@ -301,9 +301,9 @@
 "cat": "cleanse",
 "price": 40,
 "cost": 30.0,
-"image": "/clinique/q08-v2-1.jpg",
+"image": "/clinique/q08-v2-1-hd.jpg",
 "images": [
-"/clinique/q08-v2-1.jpg"
+"/clinique/q08-v2-1-hd.jpg"
 ]
 },
 {
@@ -314,9 +314,9 @@
 "cat": "cleanse",
 "price": 40,
 "cost": 30.0,
-"image": "/clinique/q09-v2-1.jpg",
+"image": "/clinique/q09-v2-1-hd.jpg",
 "images": [
-"/clinique/q09-v2-1.jpg"
+"/clinique/q09-v2-1-hd.jpg"
 ]
 },
 {
@@ -327,9 +327,9 @@
 "cat": "cleanse",
 "price": 40,
 "cost": 30.0,
-"image": "/clinique/q10-v2-1.jpg",
+"image": "/clinique/q10-v2-1-hd.jpg",
 "images": [
-"/clinique/q10-v2-1.jpg"
+"/clinique/q10-v2-1-hd.jpg"
 ]
 },
 {
@@ -340,9 +340,9 @@
 "cat": "cleanse",
 "price": 60,
 "cost": 45.0,
-"image": "/clinique/q11-v2-1.jpg",
+"image": "/clinique/q11-v2-1-hd.jpg",
 "images": [
-"/clinique/q11-v2-1.jpg"
+"/clinique/q11-v2-1-hd.jpg"
 ]
 },
 {
@@ -353,9 +353,9 @@
 "cat": "cleanse",
 "price": 48,
 "cost": 36.0,
-"image": "/clinique/q12-v2-1.jpg",
+"image": "/clinique/q12-v2-1-hd.jpg",
 "images": [
-"/clinique/q12-v2-1.jpg"
+"/clinique/q12-v2-1-hd.jpg"
 ]
 },
 {
@@ -366,9 +366,9 @@
 "cat": "treat",
 "price": 63,
 "cost": 47.25,
-"image": "/clinique/q13-v2-1.jpg",
+"image": "/clinique/q13-v2-1-hd.jpg",
 "images": [
-"/clinique/q13-v2-1.jpg"
+"/clinique/q13-v2-1-hd.jpg"
 ]
 },
 {
@@ -379,9 +379,9 @@
 "cat": "treat",
 "price": 85,
 "cost": 63.75,
-"image": "/clinique/q14-v2-1.jpg",
+"image": "/clinique/q14-v2-1-hd.jpg",
 "images": [
-"/clinique/q14-v2-1.jpg"
+"/clinique/q14-v2-1-hd.jpg"
 ]
 },
 {
@@ -392,9 +392,9 @@
 "cat": "treat",
 "price": 96,
 "cost": 72.0,
-"image": "/clinique/q15-v2-1.jpg",
+"image": "/clinique/q15-v2-1-hd.jpg",
 "images": [
-"/clinique/q15-v2-1.jpg"
+"/clinique/q15-v2-1-hd.jpg"
 ]
 },
 {
@@ -405,9 +405,9 @@
 "cat": "treat",
 "price": 97,
 "cost": 72.75,
-"image": "/clinique/q16-v2-1.jpg",
+"image": "/clinique/q16-v2-1-hd.jpg",
 "images": [
-"/clinique/q16-v2-1.jpg"
+"/clinique/q16-v2-1-hd.jpg"
 ]
 },
 {
@@ -418,9 +418,9 @@
 "cat": "treat",
 "price": 52,
 "cost": 39.0,
-"image": "/clinique/q17-v2-1.jpg",
+"image": "/clinique/q17-v2-1-hd.jpg",
 "images": [
-"/clinique/q17-v2-1.jpg"
+"/clinique/q17-v2-1-hd.jpg"
 ]
 },
 {
@@ -431,9 +431,9 @@
 "cat": "treat",
 "price": 58,
 "cost": 43.5,
-"image": "/clinique/q18-v2-1.jpg",
+"image": "/clinique/q18-v2-1-hd.jpg",
 "images": [
-"/clinique/q18-v2-1.jpg"
+"/clinique/q18-v2-1-hd.jpg"
 ]
 },
 {
@@ -444,9 +444,9 @@
 "cat": "treat",
 "price": 58,
 "cost": 43.5,
-"image": "/clinique/q19-v2-1.jpg",
+"image": "/clinique/q19-v2-1-hd.jpg",
 "images": [
-"/clinique/q19-v2-1.jpg"
+"/clinique/q19-v2-1-hd.jpg"
 ]
 },
 {

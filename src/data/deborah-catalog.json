@@ -5,7 +5,7 @@
 "cat": "face",
 "price": 24,
 "listPrice": 23.6,
-"image": "/deborah/d01.jpg",
+"image": "/deborah/d01-hd.jpg",
 "shades": "01 · 02 · 03",
 "inStock": true
 },
@@ -15,7 +15,7 @@
 "cat": "eyes",
 "price": 10,
 "listPrice": 10,
-"image": "/deborah/d02.jpg",
+"image": "/deborah/d02-hd.jpg",
 "inStock": true,
 "shades": "Transparent"
 },
@@ -25,7 +25,7 @@
 "cat": "face",
 "price": 13,
 "listPrice": 13.35,
-"image": "/deborah/d03.jpg",
+"image": "/deborah/d03-hd.jpg",
 "shades": "01 · 02 · 03",
 "inStock": true
 },
@@ -35,7 +35,7 @@
 "cat": "eyes",
 "price": 8,
 "listPrice": 7.77,
-"image": "/deborah/d04.jpg",
+"image": "/deborah/d04-hd.jpg",
 "shades": "Black",
 "inStock": true
 },
@@ -45,7 +45,7 @@
 "cat": "eyes",
 "price": 17,
 "listPrice": 16.65,
-"image": "/deborah/d05.jpg",
+"image": "/deborah/d05-hd.jpg",
 "inStock": true,
 "shades": "Black"
 },
@@ -55,7 +55,7 @@
 "cat": "eyes",
 "price": 17,
 "listPrice": 16.65,
-"image": "/deborah/d06.jpg",
+"image": "/deborah/d06-hd.jpg",
 "shades": "Black",
 "inStock": true
 },
@@ -65,7 +65,7 @@
 "cat": "nails",
 "price": 5,
 "listPrice": 4.5,
-"image": "/deborah/d07.jpg",
+"image": "/deborah/d07-hd.jpg",
 "shades": "00 · 21 · 39 · 580 · 740 · 827 · 828 · 831 · 853 · 854 · 858 · 859 · 860 · 874 · 875 · 876 · 878",
 "inStock": true
 },
@@ -75,7 +75,7 @@
 "cat": "nails",
 "price": 15,
 "listPrice": 15,
-"image": "/deborah/d08.jpg",
+"image": "/deborah/d08-hd.jpg",
 "shades": "Cuticle Scrub · Instant Hardener · Smoothing Base · Strengthening Base · Top Coat · Whitening Base",
 "inStock": true
 },
@@ -85,7 +85,7 @@
 "cat": "eyes",
 "price": 17,
 "listPrice": 16.65,
-"image": "/deborah/d09.jpg",
+"image": "/deborah/d09-hd.jpg",
 "shades": "01 Black · 02 Brown",
 "inStock": true
 },
@@ -95,7 +95,7 @@
 "cat": "face",
 "price": 20,
 "listPrice": 20,
-"image": "/deborah/d10.jpg",
+"image": "/deborah/d10-hd.jpg",
 "shades": "01 · 02",
 "inStock": true
 },
@@ -105,7 +105,7 @@
 "cat": "nails",
 "price": 5,
 "listPrice": 4.5,
-"image": "/deborah/d11.jpg",
+"image": "/deborah/d11-hd.jpg",
 "shades": "05 · 08 · 11 · 12 · 15 · 22 · 30 · 32 · 37 · 38 · 41 · 44 · 65 · 72 · 74 · 91 · 92",
 "inStock": true
 },
@@ -115,7 +115,7 @@
 "cat": "face",
 "price": 10,
 "listPrice": 10,
-"image": "/deborah/d12.jpg",
+"image": "/deborah/d12-hd.jpg",
 "inStock": true
 },
 {
@@ -124,7 +124,7 @@
 "cat": "face",
 "price": 11,
 "listPrice": 11.1,
-"image": "/deborah/d13.jpg",
+"image": "/deborah/d13-hd.jpg",
 "shades": "01 · 02 · 03 · 04 · 05",
 "inStock": true
 },
@@ -134,7 +134,7 @@
 "cat": "face",
 "price": 15,
 "listPrice": 15,
-"image": "/deborah/d14.jpg",
+"image": "/deborah/d14-hd.jpg",
 "inStock": true
 },
 {
@@ -143,7 +143,7 @@
 "cat": "eyes",
 "price": 13,
 "listPrice": 13.33,
-"image": "/deborah/d15.jpg",
+"image": "/deborah/d15-hd.jpg",
 "inStock": true
 },
 {
@@ -152,7 +152,7 @@
 "cat": "face",
 "price": 11,
 "listPrice": 11.3,
-"image": "/deborah/d16.jpg",
+"image": "/deborah/d16-hd.jpg",
 "shades": "08 · 10 · 11 · 12 · 13 · 14 · 15 · 16",
 "inStock": true
 },
@@ -162,7 +162,7 @@
 "cat": "face",
 "price": 20,
 "listPrice": 20.3,
-"image": "/deborah/d17.jpg",
+"image": "/deborah/d17-hd.jpg",
 "shades": "01 · 02",
 "inStock": true
 },
@@ -172,7 +172,7 @@
 "cat": "face",
 "price": 17,
 "listPrice": 16.65,
-"image": "/deborah/d18.jpg",
+"image": "/deborah/d18-hd.jpg",
 "shades": "01 · 02",
 "inStock": true
 },
@@ -182,7 +182,7 @@
 "cat": "eyes",
 "price": 9,
 "listPrice": 8.9,
-"image": "/deborah/d19.jpg",
+"image": "/deborah/d19-hd.jpg",
 "shades": "01 · 02 · 05 · 06 · 07 · 08 · 10 · 13 · 16 · 17 · 18",
 "inStock": true
 },
@@ -192,7 +192,7 @@
 "cat": "eyes",
 "price": 15,
 "listPrice": 15,
-"image": "/deborah/d20.jpg",
+"image": "/deborah/d20-hd.jpg",
 "shades": "01 · 02 · 03 · 05 · 12 · 13",
 "inStock": true
 },
@@ -202,7 +202,7 @@
 "cat": "face",
 "price": 10,
 "listPrice": 10,
-"image": "/deborah/d21.jpg",
+"image": "/deborah/d21-hd.jpg",
 "shades": "24 · 29 · 30 · 33 · 34 · 41 · 42",
 "inStock": true
 },
@@ -212,7 +212,7 @@
 "cat": "eyes",
 "price": 6,
 "listPrice": 6.2,
-"image": "/deborah/d22.jpg",
+"image": "/deborah/d22-hd.jpg",
 "shades": "01 · 02 · 04 · 05 · 06 · 07 · 08 · 09",
 "inStock": true
 },
@@ -222,7 +222,7 @@
 "cat": "eyes",
 "price": 13,
 "listPrice": 12.8,
-"image": "/deborah/d23.jpg",
+"image": "/deborah/d23-hd.jpg",
 "shades": "01 · 02 · 03 · 05 · 06 · 07",
 "inStock": true
 },
@@ -232,7 +232,7 @@
 "cat": "eyes",
 "price": 10,
 "listPrice": 9.5,
-"image": "/deborah/d24.jpg",
+"image": "/deborah/d24-hd.jpg",
 "shades": "117 · 121 · 124 · 125 · 127 · 129",
 "inStock": true
 },
@@ -242,7 +242,7 @@
 "cat": "eyes",
 "price": 10,
 "listPrice": 10,
-"image": "/deborah/d25.jpg",
+"image": "/deborah/d25-hd.jpg",
 "inStock": true,
 "shades": "Black"
 },
@@ -252,7 +252,7 @@
 "cat": "eyes",
 "price": 9,
 "listPrice": 9,
-"image": "/deborah/d26.jpg",
+"image": "/deborah/d26-hd.jpg",
 "shades": "01",
 "inStock": true
 },
@@ -262,7 +262,7 @@
 "cat": "eyes",
 "price": 9,
 "listPrice": 8.5,
-"image": "/deborah/d27.jpg",
+"image": "/deborah/d27-hd.jpg",
 "shades": "251 · 253 · 254 · 261 · 264 · 265 · 266 · 267",
 "inStock": true
 },
@@ -272,7 +272,7 @@
 "cat": "lips",
 "price": 8,
 "listPrice": 7.8,
-"image": "/deborah/d28.jpg",
+"image": "/deborah/d28-hd.jpg",
 "shades": "01 · 05 · 06 · 07 · 08 · 10 · 11 · 12",
 "inStock": true
 },
@@ -282,7 +282,7 @@
 "cat": "lips",
 "price": 6,
 "listPrice": 6.2,
-"image": "/deborah/d29.jpg",
+"image": "/deborah/d29-hd.jpg",
 "shades": "01 · 02 · 05 · 06 · 07 · 08 · 09 · 10 · 12",
 "inStock": true
 },
@@ -292,7 +292,7 @@
 "cat": "eyes",
 "price": 8,
 "listPrice": 8.4,
-"image": "/deborah/d30.jpg",
+"image": "/deborah/d30-hd.jpg",
 "shades": "01 · 02 · 03 · 04 · 05 · 06 · 07",
 "inStock": true
 },
@@ -302,7 +302,7 @@
 "cat": "face",
 "price": 16,
 "listPrice": 16,
-"image": "/deborah/d31.jpg",
+"image": "/deborah/d31-hd.jpg",
 "shades": "01 · 02 · 03 · 04 · 05",
 "inStock": true
 },
@@ -312,7 +312,7 @@
 "cat": "face",
 "price": 22,
 "listPrice": 22.2,
-"image": "/deborah/d32.jpg",
+"image": "/deborah/d32-hd.jpg",
 "shades": "02 · 03 · 04 · 05",
 "inStock": true
 },
@@ -322,7 +322,7 @@
 "cat": "face",
 "price": 22,
 "listPrice": 22.2,
-"image": "/deborah/d33.jpg",
+"image": "/deborah/d33-hd.jpg",
 "shades": "02 · 04",
 "inStock": true
 },
@@ -332,7 +332,7 @@
 "cat": "lips",
 "price": 15,
 "listPrice": 15,
-"image": "/deborah/d34.jpg",
+"image": "/deborah/d34-hd.jpg",
 "shades": "01 · 04 · 05 · 07 · 08 · 09 · 10 · 11 · 12 · 13 · 14 · 19 · 20",
 "inStock": true
 },
@@ -342,7 +342,7 @@
 "cat": "face",
 "price": 13,
 "listPrice": 13.32,
-"image": "/deborah/d35.jpg",
+"image": "/deborah/d35-hd.jpg",
 "shades": "01 · 02 · 07 · 08",
 "inStock": true
 },
@@ -352,7 +352,7 @@
 "cat": "face",
 "price": 22,
 "listPrice": 22.2,
-"image": "/deborah/d36.jpg",
+"image": "/deborah/d36-hd.jpg",
 "shades": "01 · 02 · 03 · 04",
 "inStock": true
 },
@@ -362,7 +362,7 @@
 "cat": "eyes",
 "price": 8,
 "listPrice": 7.77,
-"image": "/deborah/d37.jpg",
+"image": "/deborah/d37-hd.jpg",
 "shades": "Black",
 "inStock": true
 },
@@ -372,7 +372,7 @@
 "cat": "lips",
 "price": 13,
 "listPrice": 13.32,
-"image": "/deborah/d38.jpg",
+"image": "/deborah/d38-hd.jpg",
 "shades": "04 · 05 · 06 · 07 · 08 · 09 · 10 · 11 · 12 · 13",
 "inStock": true
 },
@@ -382,7 +382,7 @@
 "cat": "lips",
 "price": 8,
 "listPrice": 7.7,
-"image": "/deborah/d39.jpg",
+"image": "/deborah/d39-hd.jpg",
 "shades": "01 · 02 · 03 · 04",
 "inStock": true
 },
@@ -392,7 +392,7 @@
 "cat": "face",
 "price": 17,
 "listPrice": 16.75,
-"image": "/deborah/d40.jpg",
+"image": "/deborah/d40-hd.jpg",
 "shades": "02",
 "inStock": true
 },
@@ -402,7 +402,7 @@
 "cat": "lips",
 "price": 13,
 "listPrice": 13.33,
-"image": "/deborah/d41.jpg",
+"image": "/deborah/d41-hd.jpg",
 "shades": "516 · 523 · 532 · 534 · 601 · 602 · 603 · 605 · 805 · 806 · 807 · 808 · 809 · 810 · 811 · 812 · 813 · 814 · 815",
 "inStock": true
 },
@@ -412,7 +412,7 @@
 "cat": "eyes",
 "price": 13,
 "listPrice": 13.35,
-"image": "/deborah/d42.jpg",
+"image": "/deborah/d42-hd.jpg",
 "shades": "01 Black · 02 Brown · 03 Violet",
 "inStock": true
 },
@@ -422,7 +422,7 @@
 "cat": "face",
 "price": 17,
 "listPrice": 16.75,
-"image": "/deborah/d43.jpg",
+"image": "/deborah/d43-hd.jpg",
 "shades": "01 · 02",
 "inStock": true
 },
@@ -432,7 +432,7 @@
 "cat": "face",
 "price": 17,
 "listPrice": 16.75,
-"image": "/deborah/d44.jpg",
+"image": "/deborah/d44-hd.jpg",
 "inStock": true
 }
 ]

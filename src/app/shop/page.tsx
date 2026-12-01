@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { btn, input, resizeImage, shopFetch } from "./api";
 import { LangToggle, useLang } from "./i18n";
-import album from "@/data/album.json";
 import tips from "@/data/health-tips.json";
 
 interface Tip { t: string; x: string; s: string; u: string; te?: string; xe?: string; se?: string }
@@ -17,8 +16,6 @@ function tipIndex(offset = 0) {
   return ((day % TIPS.length) + TIPS.length) % TIPS.length;
 }
 
-interface AlbumItem { id: string; title: string; image: string; video?: string; w: number; h: number }
-const ALBUM = album as AlbumItem[];
 
 interface Product { id: string; name: string; brand: string | null; type: string; available: boolean; price?: number | null }
 interface DItem { id: string; name: string; cat: string; price: number; image: string; brand?: string; shades?: string | null; images?: string[] }
@@ -38,11 +35,12 @@ const usd = (n: number) => `${Math.round(n)}$`;
 
 export default function ShopHome() {
   const router = useRouter();
+  const COS_TABS: string[] = ["cosmetics", "lattafa", "deborah", "clarins"];
   const { t, lang } = useLang();
   const COS_EN: Record<string, string> = { skin: "🧴 Skin care", makeup: "💄 Makeup", perfume: "🌸 Fragrance & deo", hair: "💇 Hair", baby: "👶 Baby & milk", body: "🛁 Personal care", dental: "🦷 Dental", devices: "🩺 Devices & supplies", food: "🥣 Food" };
   const DEB_EN: Record<string, string> = { face: "Face", eyes: "Eyes", lips: "Lips", nails: "Nails" };
   const [me, setMe] = useState<Me | null>(null);
-  const [tab, setTab] = useState<"home" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "deborah" | "clarins" | "album">("home");
+  const [tab, setTab] = useState<"home" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "deborah" | "clarins">("home");
   const [step, setStep] = useState<"browse" | "checkout">("browse");
   const [cart, setCart] = useState<CartLine[]>([]);
 
@@ -75,20 +73,6 @@ export default function ShopHome() {
     } catch (e) {
       setCErr(e instanceof Error ? e.message : t("تعذّر الإرسال", "Could not send"));
       setCBusy(false);
-    }
-  }
-
-  // album
-  const [photo, setPhoto] = useState<AlbumItem | null>(null);
-  const [asking, setAsking] = useState(false);
-
-  async function askAboutPhoto(p: AlbumItem) {
-    setAsking(true);
-    try {
-      await shopFetch("/api/shop/message", { body: { text: `[استفسار من الألبوم] ${p.title}\n${t("أريد معرفة السعر والتوفر لما في هذه الصورة.", "I would like to know the price and availability of the products in this picture.")}\n(الصورة: ${p.image})` } });
-      router.push("/shop/chat");
-    } catch {
-      setAsking(false);
     }
   }
 
@@ -302,9 +286,19 @@ export default function ShopHome() {
         </div>
         {step === "browse" && (
           <div className="-mx-4 mt-3 flex gap-1 overflow-x-auto px-4">
-            {([["home", "🏠"], ["consult", t("🩺 استشارة", "🩺 Ask")], ["tips", t("💡 معلومة اليوم", "💡 Daily tip")], ["pharmacy", t("💊 صيدلية", "💊 Pharmacy")], ["cosmetics", t("🧴 كوزماتيك", "🧴 Cosmetics")], ["lattafa", t("✨ لطافة", "✨ Lattafa")], ["deborah", "💄 Deborah"], ["clarins", "🌹 Clarins · Clinique"], ["album", t("🖼️ ألبوم", "🖼️ Gallery")]] as const).map(([k, label]) => (
+            {([["home", "🏠"], ["pharmacy", t("💊 الصيدلية", "💊 Pharmacy")], ["cosmetics", t("🧴 كوزماتيك", "🧴 Cosmetics")]] as const).map(([k, label]) => {
+              const active = tab === k || (k === "cosmetics" && COS_TABS.includes(tab));
+              return (
+                <button key={k} onClick={() => setTab(k)}
+                  className={`shrink-0 whitespace-nowrap rounded-t-2xl px-3 py-2 text-[13px] font-extrabold ${active ? "bg-slate-50 text-[#7d4650]" : "bg-[#7d4650]/40 text-white"}`}>
+                  {label}
+                </button>
+              );
+            })}
+            <span className="flex-1" />
+            {([["consult", t("🩺 استشارة", "🩺 Ask")], ["tips", t("💡 معلومة", "💡 Tip")]] as const).map(([k, label]) => (
               <button key={k} onClick={() => setTab(k)}
-                className={`shrink-0 whitespace-nowrap rounded-t-2xl px-3 py-2 text-[13px] font-extrabold ${tab === k ? "bg-slate-50 text-[#7d4650]" : "bg-[#7d4650]/40 text-white"}`}>
+                className={`shrink-0 whitespace-nowrap rounded-t-2xl px-2.5 py-2 text-[12px] font-bold ${tab === k ? "bg-slate-50 text-[#7d4650]" : "bg-white/15 text-white/90"}`}>
                 {label}
               </button>
             ))}
@@ -357,6 +351,11 @@ export default function ShopHome() {
 
       {step === "browse" && tab === "cosmetics" && (
         <main className="flex-1 space-y-3 p-4 pb-28">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {([["cosmetics", t("🧴 كل الكوزماتيك", "🧴 All cosmetics")], ["clarins", "🌹 Clarins · Clinique"], ["deborah", "💄 Deborah"], ["lattafa", t("✨ عطور لطافة", "✨ Lattafa perfumes")]] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-2xl border-2 px-3 py-2 text-sm font-extrabold ${tab === k ? "border-[#7d4650] bg-[#9e5f69] text-white" : "border-[#e3c9cf] bg-white text-[#7d4650]"}`}>{label}</button>
+            ))}
+          </div>
           <input className={input} placeholder={t("ابحث: Avene، La Roche، شامبو، SPF...", "Search: Avene, La Roche, shampoo, SPF...")} value={cq} onChange={(e) => onCosmeticSearch(e.target.value)} />
           {cq.trim().length < 2 && (
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -399,19 +398,21 @@ export default function ShopHome() {
 
       {step === "browse" && tab === "home" && (
         <main className="flex-1 space-y-4 p-4 pb-28">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <div className="grid grid-cols-2 gap-3">
+            {([
+              ["pharmacy", "/brand/icon-pharmacy.svg", t("الصيدلية", "Pharmacy"), t("أدوية ومستلزمات — ابحث بالاسم", "Medicines & supplies")],
+              ["cosmetics", "/brand/icon-cosmetics.svg", t("كوزماتيك", "Cosmetics"), t("Clarins · Clinique · Deborah · لطافة", "Clarins · Clinique · Deborah · Lattafa")],
+            ] as const).map(([k, icon, title, sub]) => (
+              <button key={k} onClick={() => setTab(k)} className="flex flex-col items-center rounded-3xl border-2 border-ink bg-white p-4 text-center shadow-pop-sm active:translate-y-0.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={icon} alt="" className="h-24 w-24" />
+                <p className="mt-2 text-lg font-extrabold text-[#7d4650]">{title}</p>
+                <p className="text-[11px] leading-tight text-slate-500">{sub}</p>
+              </button>
+            ))}
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/promo-delivery.jpg" alt="Carelink — طلبك يوصل إلى باب بيتك" className="block w-full rounded-3xl border-2 border-ink shadow-pop-sm" />
-          <button onClick={() => setTab("album")} className="block w-full overflow-hidden rounded-3xl border-2 border-ink shadow-pop-sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/collage.jpg" alt="Carelink — كل ما تحتاجينه للعناية بك وبعائلتك في مكان واحد" className="w-full" />
-          </button>
-          <p className="text-center text-sm font-bold text-slate-700">{t("حدّك وين ما كنت 💗 — كل ما تحتاجينه للعناية بك وبعائلتك في مكان واحد", "By your side wherever you are 💗 — everything you need to care for you and your family, in one place")}</p>
-          <button onClick={() => setTab("tips")} className="block w-full rounded-3xl border-2 border-ink bg-[#f7ecee] p-4 text-right shadow-pop-sm">
-            <p className="text-xs font-bold text-[#9e5f69]">{t("💡 معلومة صحية اليوم", "💡 Today's health tip")}</p>
-            <p className="mt-1 font-extrabold">{lang === "en" ? TIPS[tipIndex()].te : TIPS[tipIndex()].t}</p>
-            <p className="mt-1 line-clamp-2 text-sm text-slate-700">{lang === "en" ? TIPS[tipIndex()].xe : TIPS[tipIndex()].x}</p>
-          </button>
           {([
             ["/brand/banner-skin.jpg", t("العناية بالبشرة", "Skin care"), () => { setTab("cosmetics"); setCat("skin"); setCitems(null); loadCosmetics("skin", "", 0); }],
             ["/brand/banner-makeup.jpg", t("المكياج — Deborah", "Makeup — Deborah"), () => setTab("deborah")],
@@ -422,20 +423,21 @@ export default function ShopHome() {
               <img src={src} alt={label} className="w-full" />
             </button>
           ))}
-          <div className="grid grid-cols-2 gap-3">
-            {([
-              ["consult", "🩺", t("استشارة مجانية", "Free consultation"), t("اسأل عن دواء أو عناية", "Ask about medicine or care")],
-              ["pharmacy", "💊", t("الصيدلية", "Pharmacy"), t("ابحث بالاسم", "Search by name")],
-              ["cosmetics", "🧴", t("كوزماتيك", "Cosmetics"), t("بشرة، شعر، أطفال...", "Skin, hair, baby...")],
-              ["lattafa", "✨", t("عطور لطافة", "Lattafa perfumes"), t("بالأسعار", "With prices")],
-              ["album", "🖼️", t("الألبوم", "Gallery"), t("اسأل عن أي صورة", "Ask about any photo")],
-            ] as const).map(([k, icon, title, sub]) => (
-              <button key={k} onClick={() => setTab(k)} className="rounded-3xl border-2 border-ink bg-white p-4 text-right shadow-pop-sm">
-                <span className="text-2xl">{icon}</span>
-                <p className="mt-1 font-extrabold">{title}</p>
-                <p className="text-xs text-slate-500">{sub}</p>
+          <p className="text-center text-sm font-bold text-slate-700">{t("حدّك وين ما كنت 💗 — كل ما تحتاجينه للعناية بك وبعائلتك في مكان واحد", "By your side wherever you are 💗 — everything you need to care for you and your family, in one place")}</p>
+          <div className="mt-6 space-y-3 border-t-2 border-dashed border-[#e3c9cf] pt-5">
+            <p className="text-center text-xs font-bold text-slate-500">{t("صحتك تهمّنا", "Your health matters")}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <button onClick={() => setTab("consult")} className="rounded-3xl border-2 border-[#e3c9cf] bg-white p-3 text-right">
+                <span className="text-xl">🩺</span>
+                <p className="mt-1 text-sm font-extrabold">{t("استشارة مجانية", "Free consultation")}</p>
+                <p className="text-[11px] text-slate-500">{t("اسأل عن دواء أو عناية", "Ask about medicine or care")}</p>
               </button>
-            ))}
+              <button onClick={() => setTab("tips")} className="rounded-3xl border-2 border-[#e3c9cf] bg-[#f7ecee] p-3 text-right">
+                <span className="text-xl">💡</span>
+                <p className="mt-1 text-sm font-extrabold">{lang === "en" ? TIPS[tipIndex()].te : TIPS[tipIndex()].t}</p>
+                <p className="line-clamp-2 text-[11px] text-slate-600">{lang === "en" ? TIPS[tipIndex()].xe : TIPS[tipIndex()].x}</p>
+              </button>
+            </div>
           </div>
         </main>
       )}
@@ -479,42 +481,13 @@ export default function ShopHome() {
         </main>
       )}
 
-      {step === "browse" && tab === "album" && (
-        <main className="flex-1 space-y-3 p-4 pb-28">
-          <p className="rounded-2xl bg-white p-3 text-center text-sm text-slate-700">{t("اضغطي على أي صورة أو فيديو لتسألي عن منتجاتها وسعرها — نجيبك في «طلباتي».", "Tap any photo or video to ask about its products and price — we reply in «My orders».")}</p>
-          <div className="columns-2 gap-3 [&>*]:mb-3">
-            {ALBUM.map((p) => (
-              <button key={p.id} onClick={() => setPhoto(p)} className="block w-full break-inside-avoid overflow-hidden rounded-2xl border-2 border-slate-200 bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="relative block">
-                  <img src={p.image} alt={p.title} loading="lazy" className="w-full" />
-                  {p.video && <span className="absolute inset-0 flex items-center justify-center"><span className="rounded-full bg-black/50 px-3 py-2 text-xl text-white">▶</span></span>}
-                </span>
-              </button>
-            ))}
-          </div>
-          {photo && (
-            <div className="fixed inset-0 z-30 flex flex-col bg-black/85 p-4" onClick={() => setPhoto(null)}>
-              <div className="flex flex-1 items-center justify-center overflow-auto">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {photo.video
-                  ? <video src={photo.video} poster={photo.image} controls autoPlay playsInline className="max-h-full max-w-full rounded-2xl" onClick={(e) => e.stopPropagation()} />
-                  : <img src={photo.image} alt={photo.title} className="max-h-full max-w-full rounded-2xl" />}
-              </div>
-              <div className="mx-auto w-full max-w-md space-y-2 pt-3" onClick={(e) => e.stopPropagation()}>
-                <p className="text-center text-sm font-bold text-white">{photo.title}</p>
-                <button className={`${btn} w-full bg-sun text-ink`} disabled={asking} onClick={() => askAboutPhoto(photo)}>
-                  {asking ? t("جارٍ الإرسال...", "Sending...") : t("اسألي عن السعر والتوفر 💬", "Ask about price & availability 💬")}
-                </button>
-                <button className="w-full py-2 text-sm font-bold text-white/80" onClick={() => setPhoto(null)}>{t("إغلاق", "Close")}</button>
-              </div>
-            </div>
-          )}
-        </main>
-      )}
-
       {step === "browse" && tab === "deborah" && (
         <main className="flex-1 space-y-3 p-4 pb-28">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {([["cosmetics", t("🧴 كل الكوزماتيك", "🧴 All cosmetics")], ["clarins", "🌹 Clarins · Clinique"], ["deborah", "💄 Deborah"], ["lattafa", t("✨ عطور لطافة", "✨ Lattafa perfumes")]] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-2xl border-2 px-3 py-2 text-sm font-extrabold ${tab === k ? "border-[#7d4650] bg-[#9e5f69] text-white" : "border-[#e3c9cf] bg-white text-[#7d4650]"}`}>{label}</button>
+            ))}
+          </div>
           <p className="rounded-2xl bg-white p-3 text-center text-sm font-bold text-slate-700">DEBORAH MILANO — {t("مستحضرات تجميل إيطالية", "Italian makeup")}</p>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             <button className={chip(dsel === "ALL")} onClick={() => setDsel("ALL")}>{t("الكل", "All")}</button>
@@ -548,6 +521,11 @@ export default function ShopHome() {
 
       {step === "browse" && tab === "clarins" && (
         <main className="flex-1 space-y-3 p-4 pb-28">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {([["cosmetics", t("🧴 كل الكوزماتيك", "🧴 All cosmetics")], ["clarins", "🌹 Clarins · Clinique"], ["deborah", "💄 Deborah"], ["lattafa", t("✨ عطور لطافة", "✨ Lattafa perfumes")]] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-2xl border-2 px-3 py-2 text-sm font-extrabold ${tab === k ? "border-[#7d4650] bg-[#9e5f69] text-white" : "border-[#e3c9cf] bg-white text-[#7d4650]"}`}>{label}</button>
+            ))}
+          </div>
           <p className="rounded-2xl bg-white p-3 text-center text-sm font-bold text-slate-700">CLARINS PARIS · CLINIQUE — {t("من صيدلية فارماكير", "from Pharmacare pharmacy")}</p>
           <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
             <button className={chip(ksel === "ALL")} onClick={() => setKsel("ALL")}>{t("الكل", "All")}</button>
@@ -599,6 +577,11 @@ export default function ShopHome() {
 
       {step === "browse" && tab === "lattafa" && (
         <main className="flex-1 space-y-3 p-4 pb-28">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+            {([["cosmetics", t("🧴 كل الكوزماتيك", "🧴 All cosmetics")], ["clarins", "🌹 Clarins · Clinique"], ["deborah", "💄 Deborah"], ["lattafa", t("✨ عطور لطافة", "✨ Lattafa perfumes")]] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setTab(k)} className={`shrink-0 rounded-2xl border-2 px-3 py-2 text-sm font-extrabold ${tab === k ? "border-[#7d4650] bg-[#9e5f69] text-white" : "border-[#e3c9cf] bg-white text-[#7d4650]"}`}>{label}</button>
+            ))}
+          </div>
           <input className={input} placeholder={t("ابحث عن عطر: Yara، Asad، Khamrah...", "Search a perfume: Yara, Asad, Khamrah...")} value={lq} onChange={(e) => { setLq(e.target.value); setShown(40); }} />
           {!lq && (
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
