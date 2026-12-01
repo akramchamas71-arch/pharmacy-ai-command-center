@@ -393,6 +393,7 @@ export default function ShopHome() {
               onClick={() => loadCosmetics(cat, cq.trim().length >= 2 ? cq.trim() : "", cnext)}>{cloading ? "..." : t("عرض المزيد", "Show more")}</button>
           )}
           <p className="pt-2 text-center text-xs text-slate-500">{t("نؤكد السعر والتوفر قبل التوصيل.", "We confirm price and availability before delivery.")}</p>
+          <p className="text-center text-[10px] text-slate-400">{t("بعض صور المنتجات توضيحية من", "Some product photos are illustrative, from")} <a className="underline" href="https://world.openbeautyfacts.org" target="_blank" rel="noreferrer">Open Beauty Facts</a> (CC BY-SA)</p>
         </main>
       )}
 
