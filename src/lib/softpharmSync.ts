@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import sellingPriceLists from "@/data/softpharm-selling-prices.json";
 
 /**
  * SoftPharm → app sync (owner's rule, 2 Dec 2026: the selling prices are the ones in SoftPharm).
@@ -6,11 +7,17 @@ import { prisma } from "@/lib/prisma";
  * Each pharmacy's SoftPharm agent already uploads a daily report to the pharmacies dashboard database
  * (Cloudflare D1 "pharmacy-db", collection `softrep_<branch>`):
  *   - `names` / `nms*` docs: { map: { <encrypted name key>: "<item name as in SoftPharm>" } }
- *   - `sl*` docs:            { rows: [[itemId, <name key>, qty, sellingPriceUsd, ...], ...] } — in-stock items only
+ *   - `sl*` docs:            { rows: [[itemId, <name key>, qty, costUsd, ...], ...] } — in-stock items only
  * This reads those docs over the Cloudflare REST API (read-only token in CF_API_TOKEN / CF_ACCOUNT_ID) and
- * writes, for every pharmacy, the SoftPharm selling price and quantity onto the matching Inventory rows
+ * writes, for every pharmacy, the SoftPharm quantity (and the selling price, see PRICES) onto the matching Inventory rows
  * (products are matched by normalized name, as in prisma/real-data/importInventory.ts). Items that SoftPharm
  * no longer lists as in stock get quantity 0; their last price is kept.
+ *
+ * PRICES (fixed 2 Dec 2026): the price columns of the `sl` rows are COST values (they equal the "Theoretical
+ * Cost" of SoftPharm's stock evaluation report), not selling prices, so they are never written as the shop
+ * price any more. Selling prices come from src/data/softpharm-selling-prices.json, built from each pharmacy's
+ * "Theoretical Stock Periodical Evaluation" report (Current Price column). A pharmacy without a list keeps
+ * the prices it already has.
  */
 const D1_DATABASE_ID = process.env.SOFTPHARM_D1_ID ?? "e33b9db7-9912-415b-aaf1-48a5f743b357";
 
@@ -24,6 +31,13 @@ const BRANCH_WHATSAPP: Record<string, string> = {
 };
 
 const norm = (n: string) => n.replace(/\s+/g, " ").trim().toUpperCase();
+
+type PriceList = { asOf: string; prices: Record<string, number> };
+const SELLING: Record<string, Map<string, number>> = Object.fromEntries(
+  Object.entries(sellingPriceLists as unknown as Record<string, PriceList | string>)
+    .filter((e): e is [string, PriceList] => typeof e[1] === "object" && !!e[1]?.prices)
+    .map(([k, v]) => [k, new Map(Object.entries(v.prices).map(([n, p]) => [norm(n), p]))])
+);
 
 async function d1(sql: string, params: string[] = []) {
   const acc = process.env.CF_ACCOUNT_ID;
@@ -72,12 +86,14 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
   const branches = await prisma.branch.findMany({ select: { id: true, whatsappNumber: true } });
   const products = await prisma.product.findMany({ select: { id: true, name: true } });
   const productId = new Map<string, string>(products.map((p: { id: string; name: string }) => [norm(p.name), p.id]));
+  const productName = new Map<string, string>(products.map((p: { id: string; name: string }) => [p.id, norm(p.name)]));
   const reports: SyncReport[] = [];
 
   for (const [key, wa] of Object.entries(BRANCH_WHATSAPP)) {
     const branch = branches.find((b: { whatsappNumber: string | null }) => b.whatsappNumber === wa);
     if (!branch) continue;
     const { items, unnamed } = await readBranch(key);
+    const selling = SELLING[key];
     if (items.size < 50) {
       // A near-empty report means the agent did not upload properly — never wipe stock because of it.
       reports.push({ branch: key, items: items.size, updated: 0, created: 0, zeroed: 0, notInApp: 0, unnamed });
@@ -98,8 +114,11 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       if (!pid) { notInApp++; continue; }
       seen.add(pid);
       const row = invByProduct.get(pid);
-      if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: it.price }); continue; }
-      const price = it.price > 0 ? it.price : Number(row.price.toString());
+      const sell = selling?.get(name);
+      // New rows: the selling price when known; otherwise SoftPharm's cost as a placeholder (as the original
+      // import did) so the item is not shown free — replaced as soon as that pharmacy's price list arrives.
+      if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: sell ?? it.price }); continue; }
+      const price = sell ?? Number(row.price.toString());
       if (row.qtyOnHand !== it.qty || Number(row.price.toString()) !== price) {
         ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: it.qty, price } }));
         updated++;
@@ -112,6 +131,17 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       if (!seen.has(row.productId) && row.qtyOnHand > 0) {
         ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: 0 } }));
         zeroed++;
+      }
+    }
+    // Selling prices also apply to rows that are out of stock today.
+    if (selling) {
+      for (const row of inv) {
+        if (seen.has(row.productId)) continue;
+        const sell = selling.get(productName.get(row.productId) ?? "");
+        if (sell !== undefined && Number(row.price.toString()) !== sell) {
+          ops.push(prisma.inventory.update({ where: { id: row.id }, data: { price: sell } }));
+          updated++;
+        }
       }
     }
     for (let i = 0; i < ops.length; i += 200) await prisma.$transaction(ops.slice(i, i + 200));
