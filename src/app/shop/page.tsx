@@ -555,10 +555,8 @@ export default function ShopHome() {
         {/* ---------- HOME ---------- */}
         {(tab === "home" || tab === "search") && (
           <>
-            {tab === "home" && (
-              <p className="-mb-2 text-center text-[13px] font-bold tracking-wide text-[#8C5A4F]">
-                {me?.name ? `${t("أهلاً", "Hello")} ${me.name} · ` : ""}{t("حدّك وين ما كنت", "By your side, wherever you are")}
-              </p>
+            {tab === "home" && me?.name && (
+              <p className="-mb-2 text-center text-[13px] font-bold tracking-wide text-[#8C5A4F]">{t("أهلاً", "Hello")} {me.name}</p>
             )}
             {searchBox}
 
