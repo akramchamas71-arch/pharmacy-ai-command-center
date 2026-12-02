@@ -6,9 +6,8 @@ import catalog from "@/data/cosmetics-catalog.json";
  * brand/keyword rules) and approved by the owner on 2026-11-21.
  *
  * - `raw` is the exact Product.name in the database (used to find the product + live stock).
- * - `price` is the customer SELLING price in USD = the LOWEST selling price among the pharmacies.
- *   It is null until the selling-price export from SoftPharm arrives (the DB inventory price is a
- *   COST price and must never be shown to customers). While null, the pharmacy confirms the price.
+ * - `price` is the customer SELLING price in USD = the LOWEST SoftPharm price among the pharmacies that
+ *   hold it (owner, 2 Dec 2026: the inventory prices are SoftPharm selling prices). null = no price on file.
  * - `image` is a path under /public (cosmetic photos to be supplied by the owner).
  */
 export interface CosmeticItem {

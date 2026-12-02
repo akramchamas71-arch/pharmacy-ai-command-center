@@ -32,7 +32,7 @@ const RX = (t: string) => t === "PRESCRIPTION";
 const CTRL = (t: string) => t === "CONTROLLED";
 const CART_KEY = "carelink-cart-v2";
 const FAV_KEY = "carelink-favs-v1";
-const usd = (n: number) => `${Math.round(n)}$`;
+const usd = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2)}$`;
 
 // Carelink palette (from the logo): rose-gold, charcoal, blush cream.
 const C = {
@@ -681,7 +681,7 @@ export default function ShopHome() {
             {q.trim().length < 2 && dnext !== null && drugs && drugs.length > 0 && (
               <button className={`${btn} w-full border border-[#E8DAD5] bg-[#fff] text-[#3A3436]`} disabled={dloading} onClick={() => loadDrugs(letter, dnext)}>{dloading ? "..." : t("عرض المزيد", "Show more")}</button>
             )}
-            {note(t("سعر أصناف الصيدلية تؤكده الصيدلية قبل التوصيل.", "Pharmacy prices are confirmed by the pharmacy before delivery."))}
+            {note(t("نؤكد التوفر مع الصيدلية قبل التوصيل.", "We confirm availability with the pharmacy before delivery."))}
           </div>
         )}
 
@@ -752,7 +752,7 @@ export default function ShopHome() {
         {/* ---------- CLARINS / CLINIQUE ---------- */}
         {tab === "clarins" && (
           <div className="space-y-3">
-            <PageHead title="Clarins · Clinique" sub={t("من صيدلية فارماكير", "from Pharmacare pharmacy")} back="categories" />
+            <PageHead title="Clarins · Clinique" sub={t("مستحضرات فرنسية أصلية", "Authentic French beauty")} back="categories" />
             <CosSwitcher />
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               <button className={chip(ksel === "ALL")} onClick={() => setKsel("ALL")}>{t("الكل", "All")}</button>
@@ -997,7 +997,7 @@ export default function ShopHome() {
         const rx = l.kind === "pharmacy" && RX(l.product.type);
         const ctrl = l.kind === "pharmacy" && CTRL(l.product.type);
         const fav = isFav(l.key);
-        const from = l.kind === "clarins" ? t("يصل من صيدلية فارماكير", "Ships from Pharmacare pharmacy") : l.kind === "deborah" ? t("يصل من صيدلية الجواد", "Ships from Al Jawad pharmacy") : l.kind === "lattafa" ? t("نؤكد التوفر مع الشركة قبل التوصيل", "We confirm availability with the company") : t("من صيدليات Carelink الشريكة", "From Carelink partner pharmacies");
+        const from = l.kind === "lattafa" ? t("نؤكد التوفر مع الشركة قبل التوصيل", "We confirm availability with the company") : t("يصلك من صيدليات Carelink الشريكة", "Delivered from Carelink partner pharmacies");
         return (
           <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-[#FBF6F3]" role="dialog" aria-modal="true" aria-label={v.name}>
             <div className="flex items-center justify-between px-4 pb-2 pt-3">
@@ -1066,6 +1066,7 @@ export default function ShopHome() {
             {p.available ? <span className="font-bold text-[#93545F]">{t("متوفر", "Available")}</span> : <span className="text-amber-700">{t("نتحقق من توفره", "Checking availability")}</span>}
             {RX(p.type) && <span className="ms-1 rounded-full bg-[#F6E9E7] px-2 font-bold text-[#8C5A4F]">{t("بوصفة", "Rx")}</span>}
           </p>
+          {p.price != null && <p className="text-[15px] font-extrabold text-[#93545F]">{usd(p.price)}</p>}
         </button>
         {CTRL(p.type) ? (
           <Link href="/shop/chat" className="shrink-0 rounded-xl border border-[#E8CFCB] px-3 py-2 text-xs font-extrabold text-[#93545F]">{t("تواصل مع الصيدلي", "Ask pharmacist")}</Link>

@@ -4,7 +4,7 @@
     "raw": "CLARINS SOS PRIMER",
     "name": "SOS Primer — blurs pores, matifies 30ml",
     "cat": "face",
-    "price": 50,
+    "price": 33.79,
     "cost": 33.79,
     "image": "/official/c01.jpg",
     "images": [
@@ -17,7 +17,7 @@
     "raw": "CLARINS EVERLASTING FDT",
     "name": "Everlasting Foundation — long-wearing matte 30ml",
     "cat": "face",
-    "price": 66,
+    "price": 44.6,
     "cost": 44.6,
     "image": "/clarins/c02-v2-1-hd.jpg",
     "images": [
@@ -32,7 +32,7 @@
     "raw": "CLARINS SKIN ILLUSION",
     "name": "Skin Illusion Foundation SPF15 30ml",
     "cat": "face",
-    "price": 66,
+    "price": 44.6,
     "cost": 44.6,
     "image": "/official/c03.jpg",
     "images": [
@@ -46,7 +46,7 @@
     "raw": "CLARINS MILKY BOOST CREAM",
     "name": "Milky Boost Cream — tinted 45ml",
     "cat": "face",
-    "price": 52,
+    "price": 35.14,
     "cost": 35.14,
     "image": "/clarins/c04-v2-1-hd.jpg",
     "images": [
@@ -62,7 +62,7 @@
     "raw": "CLARINS INSTANT CONCEALER",
     "name": "Instant Concealer 15ml",
     "cat": "face",
-    "price": 49,
+    "price": 33.1,
     "cost": 33.1,
     "image": "/official/c05.jpg",
     "images": [
@@ -76,7 +76,7 @@
     "raw": "CLARINS EVERLASTING CONCEALER",
     "name": "Everlasting Concealer 12ml",
     "cat": "face",
-    "price": 42,
+    "price": 28.38,
     "cost": 28.38,
     "image": "/clarins/c06-v2-1-hd.jpg",
     "images": [
@@ -90,7 +90,7 @@
     "raw": "CLARINS JOLI BLUSH",
     "name": "Joli Blush 5g",
     "cat": "face",
-    "price": 53,
+    "price": 35.81,
     "cost": 35.81,
     "image": "/official/c07.jpg",
     "images": [
@@ -104,7 +104,7 @@
     "raw": "CLARINS EVER MATTE LOOSE POWDER",
     "name": "Ever Matte Loose Powder 15g",
     "cat": "face",
-    "price": 56,
+    "price": 37.84,
     "cost": 37.84,
     "image": "/clarins/c08-v2-1-hd.jpg",
     "images": [
@@ -118,7 +118,7 @@
     "raw": "CLARINS BRONZING COMPACT",
     "name": "Bronzing Compact 19g",
     "cat": "face",
-    "price": 65,
+    "price": 43.92,
     "cost": 43.92,
     "image": "/official/c09.jpg",
     "images": [
@@ -131,7 +131,7 @@
     "raw": "CLARINS WONDER PERFECT MASCARA",
     "name": "Wonder Perfect Mascara 4D",
     "cat": "eyes",
-    "price": 47,
+    "price": 31.76,
     "cost": 31.76,
     "image": "/clarins/c10-v2-1-hd.jpg",
     "images": [
@@ -146,7 +146,7 @@
     "raw": "CLARINS COFFRET EYES MASCARA +DEMAQ",
     "name": "All About Eyes Set — Supra Volume Mascara + Micellar Water",
     "cat": "eyes",
-    "price": 48,
+    "price": 32.43,
     "cost": 32.43,
     "image": "/official/c11.jpg",
     "images": [
@@ -159,7 +159,7 @@
     "raw": "CLARINS LIP COMFORT OIL",
     "name": "Lip Comfort Oil 7ml",
     "cat": "lips",
-    "price": 34,
+    "price": 22.97,
     "cost": 22.97,
     "image": "/official/c12.jpg",
     "images": [
@@ -173,7 +173,7 @@
     "raw": "CLARINS JOLI ROUGE CRAYON",
     "name": "Joli Rouge Crayon 2-in-1",
     "cat": "lips",
-    "price": 35,
+    "price": 23.64,
     "cost": 23.64,
     "image": "/clarins/c13-v2-1-hd.jpg",
     "images": [
@@ -187,7 +187,7 @@
     "raw": "CLARINS JOLI ROUGE",
     "name": "Joli Rouge Lipstick",
     "cat": "lips",
-    "price": 47,
+    "price": 31.76,
     "cost": 31.76,
     "image": "/official/c14.jpg",
     "images": [
@@ -202,7 +202,7 @@
     "raw": "CLINIQUE EXFOLIATING SCRUB",
     "name": "Exfoliating Scrub 100ml",
     "cat": "cleanse",
-    "price": 58,
+    "price": 43.16,
     "cost": 43.16,
     "image": "/official/q01.jpg",
     "images": [
@@ -215,7 +215,7 @@
     "raw": "CLINIQUE CLEANSING OIL DEMAQUILLANTE",
     "name": "Take The Day Off Cleansing Oil 200ml",
     "cat": "cleanse",
-    "price": 60,
+    "price": 45.0,
     "cost": 45.0,
     "image": "/official/q02.jpg",
     "images": [
@@ -228,7 +228,7 @@
     "raw": "CLINIQUE ANTI BLEMISH SOLUTION CLEANSING FOAM**",
     "name": "Anti-Blemish Solutions Cleansing Foam",
     "cat": "cleanse",
-    "price": 40,
+    "price": 30.0,
     "cost": 30.0,
     "image": "/official/q03.jpg",
     "images": [
@@ -241,7 +241,7 @@
     "raw": "CLINIQUE ANTI-BLEMISH CLEANSING GEL",
     "name": "Anti-Blemish Solutions Cleansing Gel 125ml",
     "cat": "cleanse",
-    "price": 42,
+    "price": 31.5,
     "cost": 31.5,
     "image": "/official/q04.jpg",
     "images": [
@@ -254,7 +254,7 @@
     "raw": "CLINIQUE FACIAL CLEANSING MOUSSE 125ML",
     "name": "Take The Day Off Cleansing Mousse 125ml",
     "cat": "cleanse",
-    "price": 45,
+    "price": 33.75,
     "cost": 33.75,
     "image": "/official/q05.jpg",
     "images": [
@@ -267,7 +267,7 @@
     "raw": "CLINIQUE BAUME DEMAQUILLANTE AU CHARBON 125ML",
     "name": "Take The Day Off Charcoal Cleansing Balm 125ml",
     "cat": "cleanse",
-    "price": 55,
+    "price": 41.25,
     "cost": 41.25,
     "image": "/official/q06.jpg",
     "images": [
@@ -280,7 +280,7 @@
     "raw": "CLINIQUE ALL ABOUT CLEAN 2IN1",
     "name": "All About Clean 2-in-1 Cleansing + Exfoliating Jelly",
     "cat": "cleanse",
-    "price": 75,
+    "price": 56.25,
     "cost": 56.25,
     "image": "/official/q07.jpg",
     "images": [
@@ -293,7 +293,7 @@
     "raw": "CLINIQUE CLARIFYING LOTION SECHE /MIXTE 200ML 2.",
     "name": "Clarifying Lotion 2 (dry/combination) 200ml",
     "cat": "cleanse",
-    "price": 40,
+    "price": 30.0,
     "cost": 30.0,
     "image": "/official/q08.jpg",
     "images": [
@@ -306,7 +306,7 @@
     "raw": "CLINIQUE CLARIFYING LOTION OILY/MIXTE 3.",
     "name": "Clarifying Lotion 3 (combination/oily) 200ml",
     "cat": "cleanse",
-    "price": 40,
+    "price": 30.0,
     "cost": 30.0,
     "image": "/official/q09.jpg",
     "images": [
@@ -319,7 +319,7 @@
     "raw": "CLINIQUE CLARIFYING LOTION OILY 4.",
     "name": "Clarifying Lotion 4 (oily) 200ml",
     "cat": "cleanse",
-    "price": 40,
+    "price": 30.0,
     "cost": 30.0,
     "image": "/official/q10.jpg",
     "images": [
@@ -332,7 +332,7 @@
     "raw": "CLINIQUE 7DAY SCRUB CREAM",
     "name": "7 Day Scrub Cream Rinse-Off 100ml",
     "cat": "cleanse",
-    "price": 60,
+    "price": 45.0,
     "cost": 45.0,
     "image": "/official/q11.jpg",
     "images": [
@@ -345,7 +345,7 @@
     "raw": "CLINIQUE BLACHEAD SOLUTION",
     "name": "Blackhead Solutions 7 Day Deep Pore Cleanse & Scrub",
     "cat": "cleanse",
-    "price": 48,
+    "price": 36.0,
     "cost": 36.0,
     "image": "/official/q12.jpg",
     "images": [
@@ -358,7 +358,7 @@
     "raw": "CLINIQUE MOISTURE SURGE INTENSE 72H 50ML",
     "name": "Moisture Surge Intense 72H 50ml",
     "cat": "treat",
-    "price": 63,
+    "price": 47.25,
     "cost": 47.25,
     "image": "/official/q13.jpg",
     "images": [
@@ -371,7 +371,7 @@
     "raw": "CLINIQUE SUPERDEFENSE SPF25",
     "name": "Superdefense SPF25 Multi-Correcting Cream",
     "cat": "treat",
-    "price": 85,
+    "price": 63.75,
     "cost": 63.75,
     "image": "/clinique/q14-v2-1-hd.jpg",
     "images": [
@@ -384,7 +384,7 @@
     "raw": "CLINIQUE SMART CLINICAL REPAIR SPF30",
     "name": "Smart Clinical Repair SPF30 Wrinkle Cream",
     "cat": "treat",
-    "price": 96,
+    "price": 72.0,
     "cost": 72.0,
     "image": "/official/q15.jpg",
     "images": [
@@ -397,7 +397,7 @@
     "raw": "CLINIQUE SMART CLINICAL REPAIR EYE",
     "name": "Smart Clinical Repair Eye Cream",
     "cat": "treat",
-    "price": 97,
+    "price": 72.75,
     "cost": 72.75,
     "image": "/official/q16.jpg",
     "images": [
@@ -410,7 +410,7 @@
     "raw": "CLINIQUE CITY BLOCK SHEER 40ML",
     "name": "City Block Sheer SPF25 40ml",
     "cat": "treat",
-    "price": 52,
+    "price": 39.0,
     "cost": 39.0,
     "image": "/official/q17.jpg",
     "images": [
@@ -423,7 +423,7 @@
     "raw": "CLINIQUE MOISTURE SURGE SPF25 40ML TEINTE MD",
     "name": "Moisture Surge Sheertint SPF25 — Medium",
     "cat": "treat",
-    "price": 58,
+    "price": 43.5,
     "cost": 43.5,
     "image": "/official/q18.jpg",
     "images": [
@@ -436,7 +436,7 @@
     "raw": "CLINIQUE MOISTURE SURGE SPF25 40ML LIGHT",
     "name": "Moisture Surge Sheertint SPF25 — Light",
     "cat": "treat",
-    "price": 58,
+    "price": 43.5,
     "cost": 43.5,
     "image": "/official/q19.jpg",
     "images": [
@@ -449,7 +449,7 @@
     "raw": "CLINIQUE MOISTURE MEETS HYDRA/SPF",
     "name": "Moisture Meets Hydra SPF Set",
     "cat": "treat",
-    "price": 78,
+    "price": 58.5,
     "cost": 58.5,
     "image": null,
     "images": []
@@ -460,7 +460,7 @@
     "raw": "CLINIQUE GLOW ESSENTIALS MOISTURE COFFRET",
     "name": "Glow Essentials Moisture Gift Set",
     "cat": "treat",
-    "price": 106,
+    "price": 79.5,
     "cost": 79.5,
     "image": null,
     "images": []
@@ -471,7 +471,7 @@
     "raw": "CLINIQUE EYES ON THE FLY",
     "name": "Eyes On The Fly Set",
     "cat": "treat",
-    "price": 69,
+    "price": 51.75,
     "cost": 51.75,
     "image": null,
     "images": []

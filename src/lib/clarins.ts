@@ -5,9 +5,8 @@ import { prisma } from "@/lib/prisma";
  * CLARINS + CLINIQUE (Pharmacare's beauty counter). CLINIQUE prices = cost ÷ 0.75 (its costs are exactly 75% of
  * round retail prices). CLARINS PARIS make-up for the shop's «Clarins» tab (owner's photos, 26 Nov 2026). Stock is at
  * صيدلية فارماكير only, so orders go ONLY to that pharmacy. `raw` = the real Product.name in the DB.
- * `price` = customer price in whole USD = Pharmacare stock cost × 1.48 — the markup that matches the
- * shelf stickers the owner photographed (Lip Comfort Oil 22.97 → $34, Instant Concealer 33.10 → $49).
- * `cost` stays server-side and is never sent to customers.
+ * `price` = the SoftPharm selling price in USD, unchanged (owner, 2 Dec 2026: the earlier ×1.48 markup was
+ * a mistake — SoftPharm prices are the selling prices). `cost` keeps the same SoftPharm value.
  */
 export interface ClarinsItem {
   id: string;

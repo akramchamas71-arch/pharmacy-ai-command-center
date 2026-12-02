@@ -79,9 +79,22 @@ export async function POST(req: NextRequest) {
     data: { address: `${area} - ${address}`, ...(name ? { name } : {}) },
   });
 
+  // The price the customer saw in the app = lowest SoftPharm price among active pharmacies with stock.
+  const stock = items.length
+    ? await prisma.inventory.findMany({
+        where: { productId: { in: items.map((i) => i.productId) }, branch: { status: "ACTIVE" }, qtyOnHand: { gt: 0 } },
+        select: { productId: true, price: true },
+      })
+    : [];
+  const appPrice = new Map<string, number>();
+  for (const r of stock as { productId: string; price: { toString(): string } }[]) {
+    const v = Number(r.price.toString());
+    if (v > 0) appPrice.set(r.productId, Math.min(appPrice.get(r.productId) ?? Infinity, v));
+  }
   const lines = items.map((i) => {
     const p = products.find((x: { id: string }) => x.id === i.productId)!;
-    return `- ${p.name} × ${i.qty} (productId: ${p.id}${p.type === "PRESCRIPTION" ? "، بوصفة — الصورة مرفقة" : ""})`;
+    const pr = appPrice.get(p.id);
+    return `- ${p.name} × ${i.qty}${pr ? ` — سعر التطبيق ${pr}$ للقطعة` : ""} (productId: ${p.id}${p.type === "PRESCRIPTION" ? "، بوصفة — الصورة مرفقة" : ""})`;
   });
   const text = [
     APP_ORDER_PREFIX,
@@ -89,8 +102,8 @@ export async function POST(req: NextRequest) {
     `العنوان: ${address}`,
     ...(lines.length ? ["الأصناف (من الصيدلية):", ...lines] : []),
     ...(lattafaLines.length ? ["أصناف شركة لطافة (السعر ثابت ومعروف):", ...lattafaLines] : []),
-    ...(clarinsLines.length ? ["أصناف CLARINS / CLINIQUE (حصراً من صيدلية فارماكير، السعر ثابت ومعروف):", ...clarinsLines] : []),
-    ...(deborahLines.length ? ["أصناف DEBORAH (حصراً من صيدلية الجواد كير، السعر ثابت ومعروف):", ...deborahLines] : []),
+    ...(clarinsLines.length ? ["أصناف CLARINS / CLINIQUE (السعر ثابت ومعروف):", ...clarinsLines] : []),
+    ...(deborahLines.length ? ["أصناف DEBORAH (السعر ثابت ومعروف):", ...deborahLines] : []),
     notes ? `ملاحظات: ${notes}` : "",
   ]
     .filter(Boolean)

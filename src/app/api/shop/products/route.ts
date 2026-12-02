@@ -4,8 +4,9 @@ import { searchProducts } from "@/lib/products";
 import { getCustomerSession, unauthorized } from "@/lib/customerAuth";
 import { COSMETIC_RAW_NAMES } from "@/lib/cosmetics";
 
-// Catalog search for the shop. Shows availability only (yes/no) — never which pharmacy has it,
-// and no price: the price is confirmed by the pharmacy for each order (same rule as WhatsApp).
+// Catalog search for the shop. Shows availability only (yes/no) — never which pharmacy has it.
+// price = the LOWEST SoftPharm selling price (USD) among the active pharmacies that have it in stock
+// (owner, 2 Dec 2026: the inventory prices are SoftPharm selling prices). null when none is on file.
 export async function GET(req: NextRequest) {
   if (!getCustomerSession(req)) return unauthorized();
   const q = (req.nextUrl.searchParams.get("q") ?? "").trim();
@@ -20,9 +21,10 @@ export async function GET(req: NextRequest) {
   const stock = ids.length
     ? await prisma.inventory.findMany({
         where: { productId: { in: ids }, branch: { status: "ACTIVE" } },
-        select: { productId: true, qtyOnHand: true, qtyReserved: true },
+        select: { productId: true, qtyOnHand: true, qtyReserved: true, price: true },
       })
     : [];
+  const priceOf = lowestPrices(stock);
   const available = new Set(
     stock
       .filter((s: { qtyOnHand: number; qtyReserved: number }) => s.qtyOnHand - s.qtyReserved > 0)
@@ -36,8 +38,19 @@ export async function GET(req: NextRequest) {
       type: p.type,
       imageUrl: p.imageUrl,
       available: available.has(p.id),
+      price: priceOf.get(p.id) ?? null,
     })),
   });
+}
+
+type StockRow = { productId: string; qtyOnHand: number; qtyReserved?: number; price: { toString(): string } };
+function lowestPrices(rows: StockRow[]) {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    const v = Number(r.price.toString());
+    if (r.qtyOnHand - (r.qtyReserved ?? 0) > 0 && v > 0) m.set(r.productId, Math.min(m.get(r.productId) ?? Infinity, v));
+  }
+  return m;
 }
 
 const isCosmetic = (name: string) => COSMETIC_RAW_NAMES.has(name.replace(/\s+/g, " ").trim().toUpperCase());
@@ -47,7 +60,7 @@ async function browse(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const letter = (sp.get("letter") ?? "").trim().toUpperCase().slice(0, 1);
   let offset = Math.max(0, Number(sp.get("offset")) || 0);
-  const out: { id: string; name: string; brand: string | null; type: string; imageUrl: string | null; available: boolean }[] = [];
+  const out: { id: string; name: string; brand: string | null; type: string; imageUrl: string | null; available: boolean; price?: number | null }[] = [];
   let more = true;
   for (let round = 0; round < 4 && out.length < 40 && more; round++) {
     const rows: { id: string; name: string; brand: string | null; type: string; imageUrl: string | null }[] =
@@ -69,5 +82,13 @@ async function browse(req: NextRequest) {
       if (out.length >= 40) { more = true; break; }
     }
   }
+  const stock = out.length
+    ? await prisma.inventory.findMany({
+        where: { productId: { in: out.map((p) => p.id) }, branch: { status: "ACTIVE" } },
+        select: { productId: true, qtyOnHand: true, qtyReserved: true, price: true },
+      })
+    : [];
+  const priceOf = lowestPrices(stock);
+  for (const p of out) p.price = priceOf.get(p.id) ?? null;
   return NextResponse.json({ products: out, nextOffset: more ? offset : null });
 }
