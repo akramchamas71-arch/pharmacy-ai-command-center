@@ -7,7 +7,7 @@ const PAGE = 40;
 
 interface Row {
   id: string; name: string; type: string; imageUrl: string | null;
-  inventory: { qtyOnHand: number; qtyReserved: number }[];
+  inventory: { qtyOnHand: number; qtyReserved: number; price: { toString(): string } }[];
 }
 
 // Browse the cosmetics catalog by category (or search inside it). Never says which pharmacy has an
@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
       where: { name: { in: slice.map((i) => i.raw) } },
       select: {
         id: true, name: true, type: true, imageUrl: true,
-        inventory: { where: { branch: { status: "ACTIVE" } }, select: { qtyOnHand: true, qtyReserved: true } },
+        inventory: { where: { branch: { status: "ACTIVE" } }, select: { qtyOnHand: true, qtyReserved: true, price: true } },
       },
     });
     const byName = new Map<string, Row>(products.map((p: Row) => [p.name, p]));
@@ -43,7 +43,12 @@ export async function GET(req: NextRequest) {
       if (!p) continue;
       const stock = p.inventory.reduce((s: number, r: Row["inventory"][number]) => s + Math.max(0, r.qtyOnHand - r.qtyReserved), 0);
       if (stock <= 0) continue;
-      out.push({ id: p.id, name: i.name, type: p.type, price: i.price, image: i.image ?? p.imageUrl, available: true });
+      // SoftPharm selling price (synced): the lowest among the pharmacies that have it in stock.
+      const prices = p.inventory
+        .filter((r) => r.qtyOnHand - r.qtyReserved > 0 && Number(r.price.toString()) > 0)
+        .map((r) => Number(r.price.toString()));
+      const price = prices.length ? Math.min(...prices) : i.price;
+      out.push({ id: p.id, name: i.name, type: p.type, price, image: i.image ?? p.imageUrl, available: true });
       if (out.length >= PAGE) {
         cursor = cursor - slice.length + slice.indexOf(i) + 1;
         break;

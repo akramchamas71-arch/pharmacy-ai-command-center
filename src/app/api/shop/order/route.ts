@@ -55,7 +55,9 @@ export async function POST(req: NextRequest) {
       const it = getClarinsItem(c.id);
       if (!it) return NextResponse.json({ error: "أحد أصناف Clarins لم يعد متوفراً في القائمة." }, { status: 400 });
       const productId = await ensureClarinsProduct(it);
-      clarinsLines.push(`- ${it.raw} (${it.name}) × ${c.qty} — سعر الزبون ${it.price}$ للقطعة (productId: ${productId}، branchId: ${branch.id})`);
+      const inv = await prisma.inventory.findFirst({ where: { productId, branchId: branch.id }, select: { price: true } });
+      const unit = inv && Number(inv.price.toString()) > 0 ? Number(inv.price.toString()) : it.price;
+      clarinsLines.push(`- ${it.raw} (${it.name}) × ${c.qty} — سعر الزبون ${unit}$ للقطعة (productId: ${productId}، branchId: ${branch.id})`);
     }
   }
 

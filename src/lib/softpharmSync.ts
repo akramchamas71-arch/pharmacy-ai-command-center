@@ -1,0 +1,122 @@
+import { prisma } from "@/lib/prisma";
+
+/**
+ * SoftPharm → app sync (owner's rule, 2 Dec 2026: the selling prices are the ones in SoftPharm).
+ *
+ * Each pharmacy's SoftPharm agent already uploads a daily report to the pharmacies dashboard database
+ * (Cloudflare D1 "pharmacy-db", collection `softrep_<branch>`):
+ *   - `names` / `nms*` docs: { map: { <encrypted name key>: "<item name as in SoftPharm>" } }
+ *   - `sl*` docs:            { rows: [[itemId, <name key>, qty, sellingPriceUsd, ...], ...] } — in-stock items only
+ * This reads those docs over the Cloudflare REST API (read-only token in CF_API_TOKEN / CF_ACCOUNT_ID) and
+ * writes, for every pharmacy, the SoftPharm selling price and quantity onto the matching Inventory rows
+ * (products are matched by normalized name, as in prisma/real-data/importInventory.ts). Items that SoftPharm
+ * no longer lists as in stock get quantity 0; their last price is kept.
+ */
+const D1_DATABASE_ID = process.env.SOFTPHARM_D1_ID ?? "e33b9db7-9912-415b-aaf1-48a5f743b357";
+
+const BRANCH_WHATSAPP: Record<string, string> = {
+  ras: "+96179046726",
+  yahya: "+96176725839",
+  pharmacare: "+96176799764",
+  taleb: "+96181012766",
+  jawadcare: "+96171595850",
+  assi: "+96181944168",
+};
+
+const norm = (n: string) => n.replace(/\s+/g, " ").trim().toUpperCase();
+
+async function d1(sql: string, params: string[] = []) {
+  const acc = process.env.CF_ACCOUNT_ID;
+  const token = process.env.CF_API_TOKEN;
+  if (!acc || !token) throw new Error("CF_ACCOUNT_ID / CF_API_TOKEN are not set");
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/d1/database/${D1_DATABASE_ID}/query`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ sql, params }),
+  });
+  const body = (await res.json()) as { success: boolean; errors?: { message: string }[]; result?: { results: Record<string, unknown>[] }[] };
+  if (!res.ok || !body.success) throw new Error(`D1 ${res.status}: ${body.errors?.map((e) => e.message).join("; ") ?? "error"}`);
+  return body.result?.[0]?.results ?? [];
+}
+
+/** name (normalized) → { qty, price } for one pharmacy, from its latest SoftPharm report. */
+async function readBranch(key: string) {
+  const docs = (await d1(
+    "SELECT id, data FROM documents WHERE collection = ? AND (id = 'names' OR id LIKE 'nms%' OR id LIKE 'sl%')",
+    [`softrep_${key}`]
+  )) as { id: string; data: string }[];
+  const names = new Map<string, string>();
+  const rows: unknown[][] = [];
+  for (const d of docs) {
+    const j = JSON.parse(d.data) as { map?: Record<string, string>; rows?: unknown[][] };
+    if (d.id === "names" || d.id.startsWith("nms")) for (const [h, n] of Object.entries(j.map ?? {})) names.set(h, n);
+    else rows.push(...(j.rows ?? []));
+  }
+  const out = new Map<string, { qty: number; price: number }>();
+  let unnamed = 0;
+  for (const r of rows) {
+    const name = names.get(String(r[1]));
+    if (!name) { unnamed++; continue; }
+    const qty = Math.max(0, Math.round(Number(r[2]) || 0));
+    const price = Math.round((Number(r[3]) || 0) * 100) / 100;
+    const k = norm(name);
+    const prev = out.get(k);
+    out.set(k, { qty: (prev?.qty ?? 0) + qty, price: price > 0 ? price : prev?.price ?? 0 });
+  }
+  return { items: out, unnamed };
+}
+
+export interface SyncReport { branch: string; items: number; updated: number; created: number; zeroed: number; notInApp: number; unnamed: number }
+
+export async function syncSoftpharm(): Promise<SyncReport[]> {
+  const branches = await prisma.branch.findMany({ select: { id: true, whatsappNumber: true } });
+  const products = await prisma.product.findMany({ select: { id: true, name: true } });
+  const productId = new Map<string, string>(products.map((p: { id: string; name: string }) => [norm(p.name), p.id]));
+  const reports: SyncReport[] = [];
+
+  for (const [key, wa] of Object.entries(BRANCH_WHATSAPP)) {
+    const branch = branches.find((b: { whatsappNumber: string | null }) => b.whatsappNumber === wa);
+    if (!branch) continue;
+    const { items, unnamed } = await readBranch(key);
+    if (items.size < 50) {
+      // A near-empty report means the agent did not upload properly — never wipe stock because of it.
+      reports.push({ branch: key, items: items.size, updated: 0, created: 0, zeroed: 0, notInApp: 0, unnamed });
+      continue;
+    }
+    const inv = (await prisma.inventory.findMany({
+      where: { branchId: branch.id },
+      select: { id: true, productId: true, qtyOnHand: true, price: true },
+    })) as { id: string; productId: string; qtyOnHand: number; price: { toString(): string } }[];
+    const invByProduct = new Map(inv.map((i) => [i.productId, i]));
+    const seen = new Set<string>();
+    let updated = 0, created = 0, zeroed = 0, notInApp = 0;
+    const ops: ReturnType<typeof prisma.inventory.update>[] = [];
+    const creates: { productId: string; branchId: string; qtyOnHand: number; price: number }[] = [];
+
+    for (const [name, it] of items) {
+      const pid = productId.get(name);
+      if (!pid) { notInApp++; continue; }
+      seen.add(pid);
+      const row = invByProduct.get(pid);
+      if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: it.price }); continue; }
+      const price = it.price > 0 ? it.price : Number(row.price.toString());
+      if (row.qtyOnHand !== it.qty || Number(row.price.toString()) !== price) {
+        ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: it.qty, price } }));
+        updated++;
+      }
+    }
+    for (const row of inv) {
+      if (!seen.has(row.productId) && row.qtyOnHand > 0) {
+        ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: 0 } }));
+        zeroed++;
+      }
+    }
+    for (let i = 0; i < ops.length; i += 200) await prisma.$transaction(ops.slice(i, i + 200));
+    for (let i = 0; i < creates.length; i += 500) {
+      const r = await prisma.inventory.createMany({ data: creates.slice(i, i + 500), skipDuplicates: true });
+      created += r.count;
+    }
+    reports.push({ branch: key, items: items.size, updated, created, zeroed, notInApp, unnamed });
+  }
+  return reports;
+}

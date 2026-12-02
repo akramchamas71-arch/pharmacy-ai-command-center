@@ -3,6 +3,19 @@
 // and tells the customer when a pharmacy still does not answer. Disable with CARELINK_SWEEP=off.
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  if (process.env.CF_API_TOKEN && process.env.CF_ACCOUNT_ID && process.env.SOFTPHARM_SYNC !== "off") {
+    // SoftPharm prices + stock, read from the pharmacies dashboard database: shortly after start, then every 3 hours.
+    const { syncSoftpharm } = await import("@/lib/softpharmSync");
+    const sync = () => {
+      const t0 = Date.now();
+      syncSoftpharm()
+        .then((r) => console.log(`[softpharm] sync done in ${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(r)}`))
+        .catch((e) => console.error("[softpharm] sync failed", e));
+    };
+    setTimeout(sync, 90 * 1000);
+    const st = setInterval(sync, 3 * 60 * 60 * 1000);
+    if (typeof st === "object" && st && "unref" in st) (st as { unref: () => void }).unref();
+  }
   if (process.env.CARELINK_SWEEP === "off") return;
   const { sweepCarelinkInquiries } = await import("@/lib/carelink");
   const run = () => {
