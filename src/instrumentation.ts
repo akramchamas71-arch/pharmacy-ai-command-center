@@ -5,10 +5,12 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   if (process.env.CF_API_TOKEN && process.env.CF_ACCOUNT_ID && process.env.SOFTPHARM_SYNC !== "off") {
     // SoftPharm prices + stock, read from the pharmacies dashboard database: shortly after start, then every 3 hours.
-    const { syncSoftpharm } = await import("@/lib/softpharmSync");
+    const { syncSoftpharm, repairFirstSyncZeroing } = await import("@/lib/softpharmSync");
     const sync = () => {
       const t0 = Date.now();
-      syncSoftpharm()
+      repairFirstSyncZeroing()
+        .then((r) => { if (r.repaired) console.log(`[softpharm] repaired ${r.repaired} rows`); })
+        .then(() => syncSoftpharm())
         .then((r) => console.log(`[softpharm] sync done in ${Math.round((Date.now() - t0) / 1000)}s ${JSON.stringify(r)}`))
         .catch((e) => console.error("[softpharm] sync failed", e));
     };

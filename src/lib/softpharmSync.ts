@@ -105,7 +105,10 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
         updated++;
       }
     }
-    for (const row of inv) {
+    // Items the dashboard has no name for (its name list is older than the stock report) cannot be
+    // matched, so "not in the report" does not mean "out of stock" for that pharmacy: only zero stock
+    // when every in-stock item of the report could be named.
+    for (const row of unnamed === 0 ? inv : []) {
       if (!seen.has(row.productId) && row.qtyOnHand > 0) {
         ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: 0 } }));
         zeroed++;
@@ -119,4 +122,43 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
     reports.push({ branch: key, items: items.size, updated, created, zeroed, notInApp, unnamed });
   }
   return reports;
+}
+
+/**
+ * One-off repair (2 Dec 2026): the first sync zeroed stock of items it could not name. Put back the quantity
+ * those rows had (from the stock import, prisma/real-data/inventoryData.json) for rows zeroed in that run.
+ * Idempotent: a repaired row gets a new updatedAt, so it is never touched again.
+ */
+export async function repairFirstSyncZeroing() {
+  const { readFileSync } = await import("fs");
+  const { join } = await import("path");
+  let data: { products: string[]; branches: Record<string, [number, number, number, string | null, number][]> };
+  try {
+    data = JSON.parse(readFileSync(join(process.cwd(), "prisma/real-data/inventoryData.json"), "utf-8"));
+  } catch {
+    return { repaired: 0, note: "inventoryData.json not found" };
+  }
+  const branches = await prisma.branch.findMany({ select: { id: true, whatsappNumber: true } });
+  let repaired = 0;
+  for (const [key, wa] of Object.entries(BRANCH_WHATSAPP)) {
+    const branch = branches.find((b: { whatsappNumber: string | null }) => b.whatsappNumber === wa);
+    if (!branch || !data.branches[key]) continue;
+    const septQty = new Map<string, number>();
+    for (const [pi, qty] of data.branches[key]) if (qty > 0) septQty.set(norm(data.products[pi]), qty);
+    const rows = (await prisma.inventory.findMany({
+      where: {
+        branchId: branch.id,
+        qtyOnHand: 0,
+        updatedAt: { gte: new Date("2026-12-02T09:19:00Z"), lte: new Date("2026-12-02T09:23:00Z") },
+      },
+      select: { id: true, product: { select: { name: true } } },
+    })) as { id: string; product: { name: string } }[];
+    const ops = rows
+      .map((r) => ({ id: r.id, q: septQty.get(norm(r.product.name)) ?? 0 }))
+      .filter((r) => r.q > 0)
+      .map((r) => prisma.inventory.update({ where: { id: r.id }, data: { qtyOnHand: r.q } }));
+    for (let i = 0; i < ops.length; i += 200) await prisma.$transaction(ops.slice(i, i + 200));
+    repaired += ops.length;
+  }
+  return { repaired };
 }
