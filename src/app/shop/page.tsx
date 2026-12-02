@@ -276,7 +276,7 @@ export default function ShopHome() {
 
   function onGlobalSearch(v: string) {
     setGq(v);
-    if (v.trim().length >= 1 && tab !== "search") setTabRaw("search");
+    if (v.trim().length >= 1 && tab === "home") setTabRaw("search");
     if (gtimer.current) clearTimeout(gtimer.current);
     if (v.trim().length < 2) { setGPharm([]); setGCos([]); return; }
     gtimer.current = setTimeout(async () => {
@@ -363,7 +363,7 @@ export default function ShopHome() {
 
   /* ---------- small UI pieces ---------- */
   const chip = (active: boolean) =>
-    `shrink-0 rounded-full border px-3.5 py-2 text-sm font-bold transition ${active ? "border-[#93545F] bg-[#93545F] text-white" : "border-[#E8DAD5] bg-white text-[#3A3436]"}`;
+    `shrink-0 rounded-full border px-3.5 py-2 text-sm font-bold transition ${active ? "border-[#93545F] bg-[#93545F] text-white" : "border-[#E8DAD5] bg-[#fff] text-[#3A3436]"}`;
   const loading = <p className="py-6 text-center text-sm text-[#6B6163]">{t("جارٍ التحميل...", "Loading...")}</p>;
   const note = (s: string) => <p className="pt-2 text-center text-xs leading-relaxed text-[#6B6163]">{s}</p>;
 
@@ -372,13 +372,13 @@ export default function ShopHome() {
     const fav = isFav(line.key);
     const ctrl = line.kind === "pharmacy" && CTRL(line.product.type);
     return (
-      <div className="relative flex flex-col rounded-[18px] border border-[#EFE3DF] bg-white p-2.5">
+      <div className="relative flex flex-col rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-2.5">
         <button aria-label={fav ? t("إزالة من المفضلة", "Remove from favorites") : t("أضف إلى المفضلة", "Add to favorites")}
           onClick={() => toggleFav(line)}
           className={`absolute left-2 top-2 z-[1] flex h-9 w-9 items-center justify-center rounded-xl ${fav ? "text-[#93545F]" : "text-[#6B6163]"} bg-[#FBF6F3]`}>
           <Icon d={P.heart} size={18} fill={fav ? "currentColor" : "none"} />
         </button>
-        <button onClick={() => setDetail({ line, images, avail })} className="flex aspect-square items-center justify-center rounded-xl bg-white" aria-label={v.name}>
+        <button onClick={() => setDetail({ line, images, avail })} className="flex aspect-square items-center justify-center rounded-xl bg-[#fff]" aria-label={v.name}>
           {v.img
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={v.img} alt={v.name} loading="lazy" className="h-full w-full object-contain" />
@@ -423,7 +423,7 @@ export default function ShopHome() {
 
   const PageHead = ({ title, sub, back = "home" as Tab }: { title: string; sub?: string; back?: Tab }) => (
     <div className="flex items-center gap-3">
-      <button onClick={() => setTab(back)} aria-label={t("رجوع", "Back")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-white text-[#3A3436] ltr:rotate-180">
+      <button onClick={() => setTab(back)} aria-label={t("رجوع", "Back")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] text-[#3A3436] ltr:rotate-180">
         <Icon d={P.back} size={20} />
       </button>
       <div className="min-w-0">
@@ -464,55 +464,22 @@ export default function ShopHome() {
   const navItems: { k: Tab; label: string; d: string; active: boolean }[] = [
     { k: "home", label: t("الرئيسية", "Home"), d: P.home, active: tab === "home" || tab === "search" },
     { k: "categories", label: t("الأقسام", "Sections"), d: P.grid, active: tab === "categories" || tab === "pharmacy" || COS_TABS.includes(tab) },
-    { k: "favorites", label: t("المفضلة", "Favorites"), d: P.heart, active: tab === "favorites" },
-    { k: "cart", label: t("السلة", "Cart"), d: P.cart, active: tab === "cart" },
     { k: "account", label: t("حسابي", "Account"), d: P.user, active: tab === "account" || tab === "consult" || tab === "tips" },
   ];
 
-  const clarinsLines = (kitems ?? []).map((i) => ({ kind: "clarins", key: `k-${i.id}`, item: i, qty: 1 }) as CartLine);
-  const tip = TIPS[tipIndex()];
+  const searchBox = (
+    <div>
+      <label htmlFor="gq" className="mb-2 block text-[17px] font-extrabold">{t("عن أي منتج تبحث اليوم؟", "What are you looking for today?")}</label>
+      <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-4 text-[#93545F]">
+        <Icon d={P.search} size={20} />
+        <input id="gq" value={gq} onChange={(e) => onGlobalSearch(e.target.value)} placeholder={t("اسم المنتج، الماركة أو القسم", "Product, brand or section")}
+          className="h-full min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#3A3436] outline-none placeholder:text-[#9b8f91]" />
+        {gq && <button onClick={() => { setGq(""); setGPharm([]); setGCos([]); if (tab === "search") setTabRaw("home"); }} aria-label={t("مسح البحث", "Clear search")} className="text-[#6B6163]"><Icon d={P.close} size={18} /></button>}
+      </div>
+    </div>
+  );
 
-  return (
-    <div className="flex min-h-[100dvh] flex-col bg-[#FBF6F3] text-[#3A3436]">
-      {/* ---------- top bar ---------- */}
-      <header className="sticky top-0 z-20 border-b border-[#EFE3DF] bg-[#FBF6F3]/95 px-4 pb-2 pt-3 backdrop-blur">
-        <div className="flex items-center justify-between gap-2">
-          <button onClick={() => setTab("home")} className="flex items-center gap-2.5" aria-label="Carelink">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.jpg" alt="" className="h-10 w-10 rounded-xl object-cover" />
-            <div className="text-start leading-tight">
-              <p className="font-display text-[19px] font-extrabold text-[#93545F]">Carelink</p>
-              <p className="text-[11px] text-[#6B6163]">{me?.name ? `${t("أهلاً", "Hello")} ${me.name}` : t("حدّك وين ما كنت", "By your side, wherever you are")}</p>
-            </div>
-          </button>
-          <div className="flex items-center gap-1.5">
-            <LangToggle />
-            <Link href="/shop/chat" aria-label={t("الإشعارات والطلبات", "Notifications & orders")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-white text-[#3A3436]">
-              <Icon d={P.bell} size={20} />
-            </Link>
-            <button onClick={() => setTab("cart")} aria-label={`${t("السلة", "Cart")} ${count}`} className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#93545F] text-white">
-              <Icon d={P.cart} size={20} />
-              {count > 0 && <span className="absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#3A3436] px-1 text-[11px] font-extrabold text-white">{count}</span>}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1 space-y-5 px-4 pb-36 pt-3">
-        {/* ---------- HOME ---------- */}
-        {(tab === "home" || tab === "search") && (
-          <>
-            <div>
-              <label htmlFor="gq" className="mb-2 block text-[17px] font-extrabold">{t("عن أي منتج تبحث اليوم؟", "What are you looking for today?")}</label>
-              <div className="flex h-[52px] items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-white px-4 text-[#93545F]">
-                <Icon d={P.search} size={20} />
-                <input id="gq" value={gq} onChange={(e) => onGlobalSearch(e.target.value)} placeholder={t("اسم المنتج، الماركة أو القسم", "Product, brand or section")}
-                  className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-[#3A3436] outline-none placeholder:text-[#9b8f91]" />
-                {gq && <button onClick={() => { setGq(""); setGPharm([]); setGCos([]); setTabRaw("home"); }} aria-label={t("مسح البحث", "Clear search")} className="text-[#6B6163]"><Icon d={P.close} size={18} /></button>}
-              </div>
-            </div>
-
-            {tab === "search" && (
+  const searchResults = (
               <div className="space-y-4">
                 {gq.trim().length < 2 && <p className="text-sm text-[#6B6163]">{t("اكتب حرفين على الأقل…", "Type at least 2 letters…")}</p>}
                 {gq.trim().length >= 2 && (
@@ -527,7 +494,7 @@ export default function ShopHome() {
                     </div>
                     {gBusy && loading}
                     {!gBusy && gCos.length + gLocal.length + gPharm.length === 0 && (
-                      <div className="rounded-2xl border border-[#EFE3DF] bg-white p-4 text-center text-sm leading-relaxed">
+                      <div className="rounded-2xl border border-[#EFE3DF] bg-[#fff] p-4 text-center text-sm leading-relaxed">
                         <p className="font-extrabold">{t("لم نجد نتائج لـ", "No results for")} «{gq.trim()}»</p>
                         <p className="mt-1 text-[#6B6163]">{t("جرّب كتابة الاسم بطريقة أخرى (بالإنكليزية مثلاً)، أو", "Try another spelling (e.g. in English), or")} <Link href="/shop/chat" className="font-bold text-[#93545F] underline">{t("اسألنا عنه", "ask us about it")}</Link>.</p>
                       </div>
@@ -550,7 +517,47 @@ export default function ShopHome() {
                   </>
                 )}
               </div>
-            )}
+  );
+
+  const clarinsLines = (kitems ?? []).map((i) => ({ kind: "clarins", key: `k-${i.id}`, item: i, qty: 1 }) as CartLine);
+  const tip = TIPS[tipIndex()];
+
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-[#FBF6F3] text-[#3A3436]">
+      {/* ---------- top bar ---------- */}
+      <header className="sticky top-0 z-20 border-b border-[#EFE3DF] bg-[#FBF6F3]/95 px-4 pb-2 pt-3 backdrop-blur">
+        <div className="flex items-center justify-between gap-2">
+          <button onClick={() => setTab("home")} className="flex items-center gap-2.5" aria-label="Carelink">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo.jpg" alt="" className="h-10 w-10 rounded-xl object-cover" />
+            <div className="text-start leading-tight">
+              <p className="max-w-[9.5rem] text-[12px] leading-snug text-[#6B6163]">{me?.name ? `${t("أهلاً", "Hello")} ${me.name}` : t("حدّك وين ما كنت", "By your side, wherever you are")}</p>
+            </div>
+          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <LangToggle />
+            <button onClick={() => setTab("favorites")} aria-label={t("المفضلة", "Favorites")} className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] ${tab === "favorites" ? "text-[#93545F]" : "text-[#3A3436]"}`}>
+              <Icon d={P.heart} size={20} fill={tab === "favorites" ? "currentColor" : "none"} />
+              {favs.length > 0 && <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#93545F]" />}
+            </button>
+            <Link href="/shop/chat" aria-label={t("الإشعارات والطلبات", "Notifications & orders")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] text-[#3A3436]">
+              <Icon d={P.bell} size={20} />
+            </Link>
+            <button onClick={() => setTab("cart")} aria-label={`${t("السلة", "Cart")} ${count}`} className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#93545F] text-white">
+              <Icon d={P.cart} size={20} />
+              {count > 0 && <span className="absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#3A3436] px-1 text-[11px] font-extrabold text-white">{count}</span>}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 space-y-5 px-4 pb-36 pt-3">
+        {/* ---------- HOME ---------- */}
+        {(tab === "home" || tab === "search") && (
+          <>
+            {searchBox}
+
+            {tab === "search" && searchResults}
 
             {tab === "home" && (
               <>
@@ -560,7 +567,7 @@ export default function ShopHome() {
                     <span className="text-[20px] font-extrabold leading-snug">{t("جمال فرنسي أصلي، من صيدلية تثقين بها", "Authentic French beauty, from a pharmacy you trust")}</span>
                     <span className="mt-1 self-start rounded-xl bg-[#3A3436] px-4 py-2.5 text-sm font-extrabold text-white">{t("اكتشف المجموعة", "Discover the collection")}</span>
                   </div>
-                  <div className="flex w-[128px] items-center justify-center bg-white">
+                  <div className="flex w-[128px] items-center justify-center bg-[#fff]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/official/c03.jpg" alt="Clarins Skin Illusion" className="h-[120px] w-[120px] object-contain" />
                   </div>
@@ -570,7 +577,7 @@ export default function ShopHome() {
                   <SectionTitle title={t("الأقسام", "Sections")} action={t("الكل", "All")} onAction={() => setTab("categories")} />
                   <div className="grid grid-cols-3 gap-2.5">
                     {sections.map((s) => (
-                      <button key={s.key} onClick={s.go} className="flex flex-col items-center gap-1.5 rounded-[18px] border border-[#EFE3DF] bg-white px-1.5 pb-3 pt-2.5">
+                      <button key={s.key} onClick={s.go} className="flex flex-col items-center gap-1.5 rounded-[18px] border border-[#EFE3DF] bg-[#fff] px-1.5 pb-3 pt-2.5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={s.img} alt="" className="h-16 w-16 object-contain" />
                         <span className="text-center text-[13px] font-bold leading-tight">{s.label}</span>
@@ -606,7 +613,7 @@ export default function ShopHome() {
                     </span>
                     <span className="rounded-xl bg-[#93545F] px-3.5 py-2 text-sm font-extrabold text-white">{t("اسأل", "Ask")}</span>
                   </button>
-                  <button onClick={() => setTab("tips")} className="flex items-start gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-4 text-start">
+                  <button onClick={() => setTab("tips")} className="flex items-start gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4 text-start">
                     <span className="text-[#8C5A4F]"><Icon d={P.bulb} size={28} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-extrabold text-[#8C5A4F]">{t("معلومة اليوم", "Today's tip")}</span>
@@ -626,6 +633,8 @@ export default function ShopHome() {
         {/* ---------- CATEGORIES ---------- */}
         {tab === "categories" && (
           <div className="space-y-4">
+            {searchBox}
+            {gq.trim().length > 0 ? searchResults : <>
             <h1 className="text-xl font-extrabold">{t("الأقسام", "Sections")}</h1>
             <div className="space-y-2.5">
               {[...sections,
@@ -635,7 +644,7 @@ export default function ShopHome() {
                 { key: "dental", label: t("الأسنان", "Dental"), img: "/official/optimal/32.jpg", go: () => openCosmetics("dental") },
                 { key: "devices", label: t("أجهزة ومستلزمات", "Devices & supplies"), img: "/official/optimal/13.jpg", go: () => openCosmetics("devices") },
               ].map((s) => (
-                <button key={s.key} onClick={s.go} className="flex w-full items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-2.5 text-start">
+                <button key={s.key} onClick={s.go} className="flex w-full items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-2.5 text-start">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={s.img} alt="" className="h-14 w-14 rounded-xl object-contain" />
                   <span className="flex-1 text-[15px] font-extrabold">{s.label}</span>
@@ -643,6 +652,7 @@ export default function ShopHome() {
                 </button>
               ))}
             </div>
+            </>}
           </div>
         )}
 
@@ -653,7 +663,7 @@ export default function ShopHome() {
             <input className={input} placeholder={t("ابحث في الصيدلية بالاسم...", "Search the pharmacy by name...")} value={q} onChange={(e) => onSearch(e.target.value)} />
             {searching && loading}
             {!searching && q.trim().length >= 2 && results.length === 0 && (
-              <p className="rounded-2xl border border-[#EFE3DF] bg-white p-4 text-center text-sm text-[#4E4547]">
+              <p className="rounded-2xl border border-[#EFE3DF] bg-[#fff] p-4 text-center text-sm text-[#4E4547]">
                 {t("لم نجده في الصيدلية. للكريمات والعناية جرّب قسم التجميل والعناية، أو", "Not found in the pharmacy. For creams and care try Beauty & care, or")} <Link href="/shop/chat" className="font-bold text-[#93545F] underline">{t("اكتب لنا اسمه", "write us its name")}</Link> {t("ونبحث لك عنه.", "and we will look for it.")}
               </p>
             )}
@@ -669,7 +679,7 @@ export default function ShopHome() {
               {(q.trim().length >= 2 ? results : drugs ?? []).map((p) => <DrugRow key={p.id} p={p} />)}
             </ul>
             {q.trim().length < 2 && dnext !== null && drugs && drugs.length > 0 && (
-              <button className={`${btn} w-full border border-[#E8DAD5] bg-white text-[#3A3436]`} disabled={dloading} onClick={() => loadDrugs(letter, dnext)}>{dloading ? "..." : t("عرض المزيد", "Show more")}</button>
+              <button className={`${btn} w-full border border-[#E8DAD5] bg-[#fff] text-[#3A3436]`} disabled={dloading} onClick={() => loadDrugs(letter, dnext)}>{dloading ? "..." : t("عرض المزيد", "Show more")}</button>
             )}
             {note(t("سعر أصناف الصيدلية تؤكده الصيدلية قبل التوصيل.", "Pharmacy prices are confirmed by the pharmacy before delivery."))}
           </div>
@@ -680,9 +690,9 @@ export default function ShopHome() {
           <div className="space-y-3">
             <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : (lang === "en" ? COS_EN[cat] : COS_AR[cat]) ?? t("التجميل والعناية", "Beauty & care")} back="categories" />
             <CosSwitcher />
-            <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-white px-3.5 text-[#93545F]">
+            <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-3.5 text-[#93545F]">
               <Icon d={P.search} size={18} />
-              <input aria-label={t("ابحث في القسم", "Search this section")} className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-[#3A3436] outline-none" placeholder={t("ابحث: Avène، La Roche، شامبو، SPF...", "Search: Avène, La Roche, shampoo, SPF...")} value={cq} onChange={(e) => onCosmeticSearch(e.target.value)} />
+              <input aria-label={t("ابحث في القسم", "Search this section")} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#3A3436] outline-none" placeholder={t("ابحث: Avène، La Roche، شامبو، SPF...", "Search: Avène, La Roche, shampoo, SPF...")} value={cq} onChange={(e) => onCosmeticSearch(e.target.value)} />
             </div>
             {cq.trim().length >= 2 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -699,7 +709,7 @@ export default function ShopHome() {
             )}
             {citems === null && loading}
             {citems && citems.length === 0 && !cloading && (
-              <div className="rounded-2xl border border-[#EFE3DF] bg-white p-4 text-center text-sm">
+              <div className="rounded-2xl border border-[#EFE3DF] bg-[#fff] p-4 text-center text-sm">
                 <p className="font-extrabold">{t("لا نتائج", "No results")}</p>
                 <p className="mt-1 text-[#6B6163]">{t("عدّل البحث أو", "Change the search or")} <Link href="/shop/chat" className="font-bold text-[#93545F] underline">{t("اسألنا عن المنتج", "ask us about the product")}</Link>.</p>
               </div>
@@ -710,7 +720,7 @@ export default function ShopHome() {
               ))}
             </Grid>
             {cnext !== null && citems && citems.length > 0 && (
-              <button className={`${btn} w-full border border-[#E8DAD5] bg-white text-[#3A3436]`} disabled={cloading}
+              <button className={`${btn} w-full border border-[#E8DAD5] bg-[#fff] text-[#3A3436]`} disabled={cloading}
                 onClick={() => loadCosmetics(cat, cq.trim().length >= 2 ? cq.trim() : "", cnext)}>{cloading ? "..." : t("عرض المزيد", "Show more")}</button>
             )}
             {note(t("نؤكد السعر والتوفر قبل التوصيل.", "We confirm price and availability before delivery."))}
@@ -783,7 +793,7 @@ export default function ShopHome() {
               {lattafaList.slice(0, shown).map((i) => <Card key={i.id} line={{ kind: "lattafa", key: `l-${i.id}`, item: i, qty: 1 }} />)}
             </Grid>
             {lattafaList.length > shown && (
-              <button className={`${btn} w-full border border-[#E8DAD5] bg-white text-[#3A3436]`} onClick={() => setShown((s) => s + 40)}>{t("عرض المزيد", "Show more")} ({lattafaList.length - shown})</button>
+              <button className={`${btn} w-full border border-[#E8DAD5] bg-[#fff] text-[#3A3436]`} onClick={() => setShown((s) => s + 40)}>{t("عرض المزيد", "Show more")} ({lattafaList.length - shown})</button>
             )}
             {note(t("الأسعار بالدولار شاملة الضريبة. نؤكد التوفر مع الشركة قبل التوصيل.", "Prices in USD including VAT. We confirm availability before delivery."))}
           </div>
@@ -794,7 +804,7 @@ export default function ShopHome() {
           <div className="space-y-3">
             <h1 className="text-xl font-extrabold">{t("المفضلة", "Favorites")}</h1>
             {favs.length === 0 ? (
-              <div className="rounded-[18px] border border-[#EFE3DF] bg-white p-6 text-center">
+              <div className="rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-6 text-center">
                 <span className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#F6E9E7] text-[#93545F]"><Icon d={P.heart} size={26} /></span>
                 <p className="font-extrabold">{t("لا منتجات في المفضلة بعد", "No favorites yet")}</p>
                 <p className="mt-1 text-sm text-[#6B6163]">{t("اضغطي على القلب فوق أي منتج لحفظه هنا.", "Tap the heart on any product to save it here.")}</p>
@@ -811,7 +821,7 @@ export default function ShopHome() {
           <div className="space-y-4">
             <h1 className="text-xl font-extrabold">{t("السلة", "Cart")} <span className="text-sm font-bold text-[#6B6163]">({count})</span></h1>
             {cart.length === 0 ? (
-              <div className="rounded-[18px] border border-[#EFE3DF] bg-white p-6 text-center">
+              <div className="rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-6 text-center">
                 <span className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#F6E9E7] text-[#93545F]"><Icon d={P.cart} size={26} /></span>
                 <p className="font-extrabold">{t("سلتك فارغة", "Your cart is empty")}</p>
                 <p className="mt-1 text-sm text-[#6B6163]">{t("أضيفي منتجات من الأقسام أو ابحثي عن منتج.", "Add products from the sections or search for one.")}</p>
@@ -823,7 +833,7 @@ export default function ShopHome() {
                   {cart.map((l) => {
                     const v = view(l);
                     return (
-                      <div key={l.key} className="flex gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-2.5">
+                      <div key={l.key} className="flex gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-2.5">
                         <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-[#FBF6F3]">
                           {v.img
                             // eslint-disable-next-line @next/next/no-img-element
@@ -851,7 +861,7 @@ export default function ShopHome() {
                   })}
                 </div>
 
-                <section className="space-y-3 rounded-[18px] border border-[#EFE3DF] bg-white p-4">
+                <section className="space-y-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4">
                   <h2 className="text-base font-extrabold">{t("التوصيل", "Delivery")}</h2>
                   <label className="block space-y-1.5 text-sm font-bold">{t("الاسم", "Name")}<input className={input} value={name} onChange={(e) => setName(e.target.value)} /></label>
                   <label className="block space-y-1.5 text-sm font-bold">{t("المنطقة", "Area")}<input className={input} placeholder={t("مثال: بعلبك، زحلة، الضاحية، بيروت", "e.g. Baalbek, Zahle, Dahieh, Beirut")} value={area} onChange={(e) => setArea(e.target.value)} /></label>
@@ -870,7 +880,7 @@ export default function ShopHome() {
                   )}
                 </section>
 
-                <section className="space-y-2.5 rounded-[18px] border border-[#EFE3DF] bg-white p-4 text-[15px]">
+                <section className="space-y-2.5 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4 text-[15px]">
                   {pricedTotal > 0 && <div className="flex justify-between"><span>{t("مجموع الأصناف المسعّرة", "Priced items")}</span><b>{usd(pricedTotal)}</b></div>}
                   {unpriced && <div className="flex justify-between gap-2"><span>{t("أصناف أخرى", "Other items")}</span><span className="font-bold text-[#8C5A4F]">{t("السعر عند التأكيد", "Price on confirmation")}</span></div>}
                   <div className="flex justify-between"><span>{t("التوصيل", "Delivery")}</span><span className="font-bold text-[#8C5A4F]">{t("يُبلَّغ عند التأكيد", "Confirmed with you")}</span></div>
@@ -886,7 +896,7 @@ export default function ShopHome() {
         {tab === "account" && (
           <div className="space-y-3">
             <h1 className="text-xl font-extrabold">{t("حسابي", "My account")}</h1>
-            <div className="flex items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-4">
+            <div className="flex items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F6E9E7] text-[#93545F]"><Icon d={P.user} size={24} /></span>
               <div className="min-w-0">
                 <p className="truncate font-extrabold">{me?.name || t("زبون Carelink", "Carelink customer")}</p>
@@ -899,13 +909,13 @@ export default function ShopHome() {
               [P.bulb, t("معلومة صحية كل يوم", "A health tip every day"), () => setTab("tips")],
               [P.heart, t("المفضلة", "Favorites"), () => setTab("favorites")],
             ] as const).map(([d, label, go]) => (
-              <button key={label} onClick={go} className="flex w-full items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-4 text-start">
+              <button key={label} onClick={go} className="flex w-full items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4 text-start">
                 <span className="text-[#93545F]"><Icon d={d} size={22} /></span>
                 <span className="flex-1 font-bold">{label}</span>
                 <span className="text-[#6B6163] rtl:rotate-180"><Icon d={P.back} size={18} /></span>
               </button>
             ))}
-            <div className="flex items-center justify-between rounded-[18px] border border-[#EFE3DF] bg-white p-4">
+            <div className="flex items-center justify-between rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4">
               <span className="font-bold">{t("اللغة", "Language")}</span><LangToggle />
             </div>
           </div>
@@ -918,7 +928,7 @@ export default function ShopHome() {
             {[0, 1, 2, 3, 4, 5, 6].map((o) => {
               const tp = TIPS[tipIndex(o)];
               return (
-                <div key={o} className={`rounded-[18px] border bg-white p-4 ${o === 0 ? "border-[#E8CFCB]" : "border-[#EFE3DF]"}`}>
+                <div key={o} className={`rounded-[18px] border bg-[#fff] p-4 ${o === 0 ? "border-[#E8CFCB]" : "border-[#EFE3DF]"}`}>
                   <p className="text-xs font-extrabold text-[#8C5A4F]">{o === 0 ? t("معلومة اليوم", "Today's tip") : o === 1 ? t("أمس", "Yesterday") : t(`قبل ${o} أيام`, `${o} days ago`)}</p>
                   <p className={`mt-1 font-extrabold ${o === 0 ? "text-lg" : ""}`}>{lang === "en" ? tp.te : tp.t}</p>
                   <p className="mt-1 text-sm leading-relaxed text-[#4E4547]">{lang === "en" ? tp.xe : tp.x}</p>
@@ -938,7 +948,7 @@ export default function ShopHome() {
               <p className="text-sm leading-relaxed text-[#4E4547]">{t("اسألي عن أي دواء أو منتج عناية: طريقة الاستعمال، البديل، الروتين المناسب لبشرتك... يجيبك مساعد Carelink فوراً، وإذا احتاج سؤالك صيدلياً أو طبيباً مختصاً نحوّله لفريقنا ويصلك الرد في «طلباتي» بعد بعض الوقت.", "Ask about any medicine or care product: how to use it, alternatives, the right routine for your skin... The Carelink assistant answers right away, and if your question needs a pharmacist or a specialist doctor we refer it to our team and the reply reaches you in «My orders» after some time.")}</p>
             </div>
             <textarea className={input} rows={5} placeholder={t("اكتبي سؤالك هنا... (اذكري العمر والأدوية التي تأخذينها إن وُجدت)", "Write your question here... (mention age and any medicines you take)")} value={cText} onChange={(e) => setCText(e.target.value)} />
-            <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-[#E8CFCB] bg-white p-3 text-sm font-bold text-[#4E4547]">
+            <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-dashed border-[#E8CFCB] bg-[#fff] p-3 text-sm font-bold text-[#4E4547]">
               📷 {cImage ? t("✓ أُرفقت صورة (اضغطي للتغيير)", "✓ Photo attached (tap to change)") : t("أرفقي صورة (علبة دواء، وصفة، مشكلة بالبشرة) — اختياري", "Attach a photo (medicine box, prescription, skin issue) — optional")}
               <input type="file" accept="image/*" className="hidden" onChange={async (e) => {
                 const f = e.target.files?.[0];
@@ -956,7 +966,7 @@ export default function ShopHome() {
 
       {/* ---------- cart action bar ---------- */}
       {tab === "cart" && cart.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[68px] z-20 mx-auto flex max-w-md items-center gap-3 border-t border-[#EFE3DF] bg-white px-4 py-3">
+        <div className="fixed inset-x-0 bottom-[68px] z-20 mx-auto flex max-w-md items-center gap-3 border-t border-[#EFE3DF] bg-[#fff] px-4 py-3">
           <div className="leading-tight">
             <p className="text-[11px] text-[#6B6163]">{t("المجموع", "Total")}</p>
             <p className="text-lg font-extrabold text-[#93545F]">{pricedTotal > 0 ? usd(pricedTotal) : "—"}{unpriced && pricedTotal > 0 ? " +" : ""}</p>
@@ -967,22 +977,14 @@ export default function ShopHome() {
           </button>
         </div>
       )}
-      {tab !== "cart" && count > 0 && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[76px] z-20 mx-auto flex max-w-md justify-center px-4">
-          <button onClick={() => setTab("cart")} className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#3A3436] px-5 py-3 text-sm font-extrabold text-white shadow-lg">
-            <Icon d={P.cart} size={18} /> {t("عرض السلة", "View cart")} ({count})
-          </button>
-        </div>
-      )}
 
       {/* ---------- bottom navigation ---------- */}
-      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-5 border-t border-[#EFE3DF] bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-3 border-t border-[#EFE3DF] bg-[#fff] pb-[env(safe-area-inset-bottom)]">
         {navItems.map((n) => (
           <button key={n.k} onClick={() => setTab(n.k)} aria-current={n.active ? "page" : undefined}
             className={`relative flex h-[68px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${n.active ? "text-[#93545F]" : "text-[#6B6163]"}`}>
-            <Icon d={n.d} size={22} fill={n.active && n.k === "favorites" ? "currentColor" : "none"} />
+            <Icon d={n.d} size={22} />
             {n.label}
-            {n.k === "cart" && count > 0 && <span className="absolute right-[26%] top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#93545F] px-1 text-[10px] font-extrabold text-white">{count}</span>}
           </button>
         ))}
       </nav>
@@ -999,17 +1001,17 @@ export default function ShopHome() {
         return (
           <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col bg-[#FBF6F3]" role="dialog" aria-modal="true" aria-label={v.name}>
             <div className="flex items-center justify-between px-4 pb-2 pt-3">
-              <button onClick={() => setDetail(null)} aria-label={t("إغلاق", "Close")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-white"><Icon d={P.close} size={20} /></button>
-              <button onClick={() => toggleFav(l)} aria-label={fav ? t("إزالة من المفضلة", "Remove from favorites") : t("أضف إلى المفضلة", "Add to favorites")} className={`flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-white ${fav ? "text-[#93545F]" : "text-[#3A3436]"}`}><Icon d={P.heart} size={20} fill={fav ? "currentColor" : "none"} /></button>
+              <button onClick={() => setDetail(null)} aria-label={t("إغلاق", "Close")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff]"><Icon d={P.close} size={20} /></button>
+              <button onClick={() => toggleFav(l)} aria-label={fav ? t("إزالة من المفضلة", "Remove from favorites") : t("أضف إلى المفضلة", "Add to favorites")} className={`flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] ${fav ? "text-[#93545F]" : "text-[#3A3436]"}`}><Icon d={P.heart} size={20} fill={fav ? "currentColor" : "none"} /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 pb-32">
               <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4">
                 {imgs.length ? imgs.map((src) => (
-                  <a key={src} href={src} target="_blank" rel="noreferrer" className="flex h-[320px] w-full shrink-0 snap-center items-center justify-center rounded-[22px] border border-[#EFE3DF] bg-white" aria-label={t("تكبير الصورة", "Zoom image")}>
+                  <a key={src} href={src} target="_blank" rel="noreferrer" className="flex h-[320px] w-full shrink-0 snap-center items-center justify-center rounded-[22px] border border-[#EFE3DF] bg-[#fff]" aria-label={t("تكبير الصورة", "Zoom image")}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={src} alt={v.name} className="max-h-[296px] max-w-[90%] object-contain" />
                   </a>
-                )) : <div className="flex h-[220px] w-full items-center justify-center rounded-[22px] border border-[#EFE3DF] bg-white text-[#E8CFCB]"><Icon d={P.pulse} size={64} /></div>}
+                )) : <div className="flex h-[220px] w-full items-center justify-center rounded-[22px] border border-[#EFE3DF] bg-[#fff] text-[#E8CFCB]"><Icon d={P.pulse} size={64} /></div>}
               </div>
               {imgs.length > 1 && <p className="mt-1 text-center text-[11px] text-[#6B6163]">{imgs.length} {t("صور — اسحبي للمزيد", "photos — swipe for more")}</p>}
               <div className="mt-4 space-y-1.5">
@@ -1023,7 +1025,7 @@ export default function ShopHome() {
                   {detail.avail && <span className="rounded-full bg-[#F6E9E7] px-2.5 py-1 text-xs font-bold text-[#93545F]">● {detail.avail}</span>}
                 </div>
               </div>
-              <div className="mt-4 space-y-2.5 rounded-[18px] border border-[#EFE3DF] bg-white p-4 text-sm">
+              <div className="mt-4 space-y-2.5 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4 text-sm">
                 <p className="flex items-center gap-2.5"><span className="text-[#93545F]"><Icon d={P.truck} size={20} /></span>{from}</p>
                 <p className="text-[#4E4547]">{t("نؤكد السعر والتوفر وكلفة التوصيل قبل الإرسال.", "We confirm price, availability and delivery cost before sending.")}</p>
                 {(l.kind === "clarins" || l.kind === "deborah") && v.sub && <p className="text-[#4E4547]">{t("اكتبي الدرجة المطلوبة في ملاحظات الطلب.", "Write the shade you want in the order notes.")}</p>}
@@ -1036,7 +1038,7 @@ export default function ShopHome() {
                 </div>
               )}
             </div>
-            <div className="fixed inset-x-0 bottom-0 mx-auto flex max-w-md items-center gap-3 border-t border-[#EFE3DF] bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+            <div className="fixed inset-x-0 bottom-0 mx-auto flex max-w-md items-center gap-3 border-t border-[#EFE3DF] bg-[#fff] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
               <div className="leading-tight">
                 <p className="text-[11px] text-[#6B6163]">{t("السعر", "Price")}</p>
                 <p className="text-lg font-extrabold text-[#93545F]">{v.price != null ? usd(v.price) : "—"}</p>
@@ -1056,7 +1058,7 @@ export default function ShopHome() {
   function DrugRow({ p }: { p: Product }) {
     const line: CartLine = { kind: "pharmacy", key: `p-${p.id}`, product: p, qty: 1 };
     return (
-      <li className="flex items-center justify-between gap-3 rounded-[18px] border border-[#EFE3DF] bg-white p-3">
+      <li className="flex items-center justify-between gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-3">
         <button className="min-w-0 text-start" onClick={() => setDetail({ line, avail: p.available ? t("متوفر", "Available") : null })}>
           <p className="truncate font-bold" dir="auto">{p.name}</p>
           <p className="text-xs text-[#6B6163]">

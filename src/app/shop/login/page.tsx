@@ -81,7 +81,7 @@ export default function ShopLogin() {
           <p className="text-center text-xs text-slate-500">{tr("سيفتح واتساب وفيه رسالة جاهزة — اضغط «إرسال» ثم ارجع إلى هنا.", "WhatsApp will open with a ready message — tap «Send», then come back here.")}</p>
         </div>
       ) : (
-        <div className="space-y-3 rounded-3xl border border-[#E8DAD5] bg-white p-5 text-center">
+        <div className="space-y-3 rounded-3xl border border-[#E8DAD5] bg-[#fff] p-5 text-center">
           <p className="font-bold text-slate-800">{tr("بانتظار رسالتك على واتساب...", "Waiting for your WhatsApp message...")}</p>
           <p className="text-sm text-slate-600">{tr("أرسل الرسالة الجاهزة في واتساب، وسيتم دخولك هنا تلقائياً.", "Send the ready message in WhatsApp and you will be signed in here automatically.")}</p>
           {token && <p className="font-mono text-lg font-extrabold tracking-widest text-[#93545F]" dir="ltr">{token}</p>}

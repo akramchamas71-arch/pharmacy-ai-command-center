@@ -36,4 +36,4 @@ export function resizeImage(file: File): Promise<string> {
 }
 
 export const btn = "rounded-2xl px-4 py-3 text-base font-extrabold active:translate-y-0.5 disabled:opacity-50";
-export const input = "w-full rounded-2xl border-[1.5px] border-[#E8CFCB] bg-white px-4 py-3 text-base text-[#3A3436] focus:border-[#93545F] focus:outline-none";
+export const input = "w-full rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-4 py-3 text-base text-[#3A3436] focus:border-[#93545F] focus:outline-none";

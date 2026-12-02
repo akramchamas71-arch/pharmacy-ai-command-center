@@ -57,7 +57,7 @@ export default function ShopChat() {
         {messages?.length === 0 && <p className="text-center text-sm text-slate-500">{tr("لا توجد طلبات بعد. اطلب من المتجر أو اكتب لنا هنا.", "No orders yet. Order from the shop or write to us here.")}</p>}
         {messages?.map((m) => (
           <div key={m.id} className={`flex ${m.fromCustomer ? "justify-end" : "justify-start"}`}>
-            <div className={`max-w-[85%] rounded-3xl border border-[#EFE3DF] px-4 py-2.5 text-sm ${m.fromCustomer ? "bg-white" : "bg-[#93545F] text-white"}`}>
+            <div className={`max-w-[85%] rounded-3xl border border-[#EFE3DF] px-4 py-2.5 text-sm ${m.fromCustomer ? "bg-[#fff]" : "bg-[#93545F] text-white"}`}>
               <p className="whitespace-pre-wrap break-words" dir="auto">{m.text}</p>
               <p className={`mt-1 text-[10px] ${m.fromCustomer ? "text-slate-400" : "text-white/70"}`}>
                 {new Date(m.at).toLocaleString("ar-LB", { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" })}
@@ -69,7 +69,7 @@ export default function ShopChat() {
         <div ref={bottom} />
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-[#EFE3DF] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-md border-t border-[#EFE3DF] bg-[#fff] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {error && <p className="mb-2 text-center text-xs font-bold text-red-700">{error}</p>}
         <div className="flex items-end gap-2">
           <label className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-2xl border border-[#E8DAD5] text-xl" title={tr("أرفق صورة وصفة", "Attach a prescription photo")}>

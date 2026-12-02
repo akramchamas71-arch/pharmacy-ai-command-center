@@ -1,0 +1,18 @@
+/* The dashboard "digital" theme (on <html>) must not restyle the customer shop. */
+.digital .shop-ui select,
+.digital .shop-ui textarea,
+.digital .shop-ui input {
+  background: #fff;
+  color: #3a3436;
+  border-width: 1.5px;
+  border-color: #e8cfcb;
+}
+.digital .shop-ui select:focus,
+.digital .shop-ui textarea:focus,
+.digital .shop-ui input:focus {
+  border-color: #93545f;
+  box-shadow: none;
+}
+.digital .shop-ui .border-0 { border-width: 0; }
+.digital .shop-ui h1,
+.digital .shop-ui h2 { color: inherit; }

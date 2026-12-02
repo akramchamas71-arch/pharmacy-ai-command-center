@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ShopSW } from "./ShopSW";
 import { Splash } from "./Splash";
 import { LangProvider } from "./i18n";
+import "./shop.css";
 
 export const metadata: Metadata = {
   title: "Carelink — اطلب من صيدليتك",
@@ -20,7 +21,7 @@ export const viewport: Viewport = {
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6F3]">
+    <div className="shop-ui min-h-[100dvh] bg-[#FBF6F3] text-[#3A3436]">
       <LangProvider>
       <ShopSW />
       <Splash />
