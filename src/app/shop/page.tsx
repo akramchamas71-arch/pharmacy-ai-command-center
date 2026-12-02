@@ -529,10 +529,10 @@ export default function ShopHome() {
         <div className="flex items-center justify-between gap-2">
           <button onClick={() => setTab("home")} className="flex items-center gap-2.5" aria-label="Carelink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo.jpg" alt="" className="h-10 w-10 rounded-xl object-cover" />
-            <div className="text-start leading-tight">
-              <p className="max-w-[9.5rem] text-[12px] leading-snug text-[#6B6163]">{me?.name ? `${t("أهلاً", "Hello")} ${me.name}` : t("حدّك وين ما كنت", "By your side, wherever you are")}</p>
-            </div>
+            <img src="/brand/logo-mark.jpg" alt="" className="h-11 w-11 rounded-xl object-cover" />
+            <span dir="ltr" className="text-[22px] font-bold leading-none tracking-wide" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+              <span className="text-[#4A4546]">care</span><span className="text-[#B07A7E]">link</span>
+            </span>
           </button>
           <div className="flex shrink-0 items-center gap-1.5">
             <LangToggle />
@@ -555,6 +555,11 @@ export default function ShopHome() {
         {/* ---------- HOME ---------- */}
         {(tab === "home" || tab === "search") && (
           <>
+            {tab === "home" && (
+              <p className="-mb-2 text-center text-[13px] font-bold tracking-wide text-[#8C5A4F]">
+                {me?.name ? `${t("أهلاً", "Hello")} ${me.name} · ` : ""}{t("حدّك وين ما كنت", "By your side, wherever you are")}
+              </p>
+            )}
             {searchBox}
 
             {tab === "search" && searchResults}
