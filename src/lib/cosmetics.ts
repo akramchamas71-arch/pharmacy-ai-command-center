@@ -35,8 +35,9 @@ const ALL_COSMETICS = catalog as CosmeticItem[];
 /**
  * DEBORAH and LATTAFA have their own shop tabs (with their own photos and prices), so the owner asked
  * (2 Dec 2026) to drop their pharmacy-stock duplicates from the general beauty & care catalog.
+ * ZIPPO items are eyewear; the owner will send a full ZIPPO catalog for a tab of their own.
  */
-const OWN_TAB_BRANDS = /DEBORAH|LATT?AFA/i;
+const OWN_TAB_BRANDS = /DEBORAH|LATT?AFA|ZIPPO/i;
 export const COSMETICS = ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw));
 /** Every cosmetic name (including the brands above) — kept out of the medicines tab. */
 export const COSMETIC_RAW_NAMES = new Set(ALL_COSMETICS.map((i) => i.raw.replace(/\s+/g, " ").trim().toUpperCase()));
