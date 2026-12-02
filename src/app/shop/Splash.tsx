@@ -44,7 +44,7 @@ export function Splash() {
         >
           {muted ? tr("🔇 الصوت", "🔇 Sound") : tr("🔊 الصوت", "🔊 Sound")}
         </button>
-        <button className="rounded-full border-2 border-ink bg-[#9e5f69] px-6 py-2.5 text-base font-extrabold text-white shadow-pop-sm" onClick={close}>
+        <button className="rounded-full border border-[#E8DAD5] bg-[#93545F] px-6 py-2.5 text-base font-extrabold text-white shadow-pop-sm" onClick={close}>
           {tr("دخول ←", "Enter →")}
         </button>
       </div>

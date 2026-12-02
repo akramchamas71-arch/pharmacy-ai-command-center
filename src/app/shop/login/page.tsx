@@ -67,10 +67,10 @@ export default function ShopLogin() {
 
   return (
     <main className="flex flex-1 flex-col justify-center gap-5 p-4">
-      <div className="flex justify-end"><LangToggle className="border-ink text-ink" /></div>
+      <div className="flex justify-end"><LangToggle  /></div>
       <div className="text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/promo-delivery.jpg" alt="Carelink — طلبك يوصل إلى باب بيتك: منتجات العناية والجمال والمكملات ومستلزمات الأطفال" className="mx-auto w-full rounded-3xl border-2 border-ink shadow-pop-sm" />
+        <img src="/brand/promo-delivery.jpg" alt="Carelink — طلبك يوصل إلى باب بيتك: منتجات العناية والجمال والمكملات ومستلزمات الأطفال" className="mx-auto w-full rounded-3xl" />
       </div>
 
       {!waiting ? (
@@ -81,10 +81,10 @@ export default function ShopLogin() {
           <p className="text-center text-xs text-slate-500">{tr("سيفتح واتساب وفيه رسالة جاهزة — اضغط «إرسال» ثم ارجع إلى هنا.", "WhatsApp will open with a ready message — tap «Send», then come back here.")}</p>
         </div>
       ) : (
-        <div className="space-y-3 rounded-3xl border-2 border-ink bg-white p-5 text-center">
+        <div className="space-y-3 rounded-3xl border border-[#E8DAD5] bg-white p-5 text-center">
           <p className="font-bold text-slate-800">{tr("بانتظار رسالتك على واتساب...", "Waiting for your WhatsApp message...")}</p>
           <p className="text-sm text-slate-600">{tr("أرسل الرسالة الجاهزة في واتساب، وسيتم دخولك هنا تلقائياً.", "Send the ready message in WhatsApp and you will be signed in here automatically.")}</p>
-          {token && <p className="font-mono text-lg font-extrabold tracking-widest text-[#9e5f69]" dir="ltr">{token}</p>}
+          {token && <p className="font-mono text-lg font-extrabold tracking-widest text-[#93545F]" dir="ltr">{token}</p>}
           {link && (
             <a href={link} className={`${btn} block w-full bg-[#25D366] text-ink`}>{tr("افتح واتساب مرة أخرى", "Open WhatsApp again")}</a>
           )}

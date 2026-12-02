@@ -42,7 +42,7 @@ export function LangToggle({ className = "" }: { className?: string }) {
   return (
     <button
       onClick={() => setLang(lang === "en" ? "ar" : "en")}
-      className={`rounded-full border-2 border-white px-2.5 py-1 text-xs font-extrabold ${className}`}
+      className={`flex h-11 min-w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-white px-2.5 text-xs font-extrabold text-[#3A3436] ${className}`}
       aria-label={lang === "en" ? "التبديل إلى العربية" : "Switch to English"}
     >
       {lang === "en" ? "عربي" : "EN"}
