@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
     const slice = all.slice(cursor, cursor + PAGE * 2);
     cursor += slice.length;
     const products: Row[] = await prisma.product.findMany({
-      where: { name: { in: slice.map((i) => i.raw) } },
+      where: { name: { in: slice.flatMap((i) => i.raws ?? [i.raw]) } },
       select: {
         id: true, name: true, type: true, imageUrl: true,
         inventory: { where: { branch: { status: "ACTIVE" } }, select: { qtyOnHand: true, qtyReserved: true, price: true } },
@@ -39,16 +39,23 @@ export async function GET(req: NextRequest) {
     });
     const byName = new Map<string, Row>(products.map((p: Row) => [p.name, p]));
     for (const i of slice) {
-      const p = byName.get(i.raw);
-      if (!p) continue;
-      const stock = p.inventory.reduce((s: number, r: Row["inventory"][number]) => s + Math.max(0, r.qtyOnHand - r.qtyReserved), 0);
+      // One card per product, even when pharmacies spell it differently (see sameProductKey).
+      const variants = (i.raws ?? [i.raw]).map((r) => byName.get(r)).filter((p): p is Row => !!p);
+      let best: { id: string; type: string; imageUrl: string | null; price: number } | null = null;
+      let stock = 0;
+      for (const p of variants) {
+        for (const r of p.inventory) {
+          const free = r.qtyOnHand - r.qtyReserved;
+          if (free <= 0) continue;
+          stock += free;
+          // SoftPharm selling price (synced): the lowest among the pharmacies that have it in stock.
+          const v = Number(r.price.toString());
+          if (v > 0 && (!best || v < best.price)) best = { id: p.id, type: p.type, imageUrl: p.imageUrl, price: v };
+        }
+      }
       if (stock <= 0) continue;
-      // SoftPharm selling price (synced): the lowest among the pharmacies that have it in stock.
-      const prices = p.inventory
-        .filter((r) => r.qtyOnHand - r.qtyReserved > 0 && Number(r.price.toString()) > 0)
-        .map((r) => Number(r.price.toString()));
-      const price = prices.length ? Math.min(...prices) : i.price;
-      out.push({ id: p.id, name: i.name, type: p.type, price, image: i.image ?? p.imageUrl, available: true });
+      const pick = best ?? (() => { const p = variants.find((v) => v.inventory.some((r) => r.qtyOnHand - r.qtyReserved > 0))!; return { id: p.id, type: p.type, imageUrl: p.imageUrl, price: i.price ?? 0 }; })();
+      out.push({ id: pick.id, name: i.name, type: pick.type, price: best ? best.price : i.price, image: i.image ?? pick.imageUrl, available: true });
       if (out.length >= PAGE) {
         cursor = cursor - slice.length + slice.indexOf(i) + 1;
         break;

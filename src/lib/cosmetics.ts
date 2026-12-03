@@ -17,6 +17,8 @@ export interface CosmeticItem {
   cat: string;
   price: number | null;
   image: string | null;
+  /** All raw names of the same product (pharmacies spell it differently); see sameProductKey. */
+  raws?: string[];
 }
 
 export const COSMETIC_CATEGORIES: { key: string; label: string }[] = [
@@ -38,6 +40,33 @@ const ALL_COSMETICS = catalog as CosmeticItem[];
  * ZIPPO items are eyewear; the owner will send a full ZIPPO catalog for a tab of their own.
  */
 const OWN_TAB_BRANDS = /DEBORAH|LATT?AFA|ZIPPO/i;
-export const COSMETICS = ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw));
+/**
+ * The pharmacies spell the same product differently ("CERELAC WHEAT HONEY 125G", "CERELAC WHEAT HONEY 125 G",
+ * "CERELAC WHEAT AND HONEY 125g"), which showed it several times with different prices (owner, 3 Dec 2026).
+ * Names that agree once case, spacing, punctuation, "AND/WITH/&", the space before a unit and word order are
+ * ignored are one product: shown once, with the stock of all of them and the lowest price.
+ */
+export function sameProductKey(name: string) {
+  return name
+    .toUpperCase()
+    .replace(/&/g, " ")
+    .replace(/(\d)\s+(G|GR|GM|KG|ML|L|MG|CM|MM|PCS|PC|P|CAPS|TABS)\b/g, "$1$2")
+    .replace(/\bGR\b|\bGM\b/g, "G")
+    .replace(/(\d)(GR|GM)\b/g, "$1G")
+    .replace(/[^A-Z0-9.+/\u0600-\u06FF]+/g, " ")
+    .split(" ")
+    .filter((w) => w && w !== "AND" && w !== "WITH" && w !== "X")
+    .sort()
+    .join(" ");
+}
+const groups = new Map<string, CosmeticItem[]>();
+for (const i of ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw))) {
+  const k = sameProductKey(i.raw);
+  (groups.get(k) ?? groups.set(k, []).get(k)!).push(i);
+}
+export const COSMETICS: CosmeticItem[] = [...groups.values()].map((g) => {
+  const lead = g.find((i) => i.image) ?? g[0];
+  return { ...lead, raws: g.map((i) => i.raw) };
+});
 /** Every cosmetic name (including the brands above) — kept out of the medicines tab. */
 export const COSMETIC_RAW_NAMES = new Set(ALL_COSMETICS.map((i) => i.raw.replace(/\s+/g, " ").trim().toUpperCase()));
