@@ -15,12 +15,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   });
 
   return (
-    <aside className="flex h-full w-64 flex-col rounded-[28px] border-[2.5px] border-ink bg-white shadow-[0_6px_0_#1d2b4f]">
-      <div className="flex items-center gap-3 border-b-2 border-dashed border-slate-300 px-5 py-4">
-        <div className="flex h-12 w-12 shrink-0 -rotate-[8deg] items-center justify-center rounded-full border-[2.5px] border-ink bg-brand-600 font-display text-xl text-white shadow-pop-sm">ص</div>
-        <div>
-          <p className="font-display text-lg font-extrabold leading-tight text-slate-900">مركز القيادة</p>
-          <p className="text-[11px] font-semibold leading-snug text-slate-500">PHARMACY AI</p>
+    <aside className="flex h-full w-64 flex-col rounded-[24px] border border-[#E8DAD5] bg-white shadow-[0_6px_20px_-14px_rgba(90,50,58,0.35)]">
+      <div className="flex items-center gap-3 border-b border-[#EFE4E0] px-5 py-4">
+        <img src="/brand/logo-mark.jpg" alt="" className="h-11 w-11 shrink-0 rounded-xl object-cover" />
+        <div className="min-w-0">
+          <p dir="ltr" className="text-left text-[21px] font-bold leading-none tracking-wide" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+            <span className="text-[#4A4546]">care</span><span className="text-[#B07A7E]">link</span>
+          </p>
+          <p className="mt-1 text-[11px] font-bold leading-snug text-slate-500">مركز القيادة</p>
         </div>
       </div>
 
@@ -32,9 +34,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               key={item.href}
               href={item.href}
               onClick={onNavigate}
-              className={`pop-nav flex items-center gap-2.5 rounded-2xl border-2 px-3.5 py-2.5 text-sm ${
+              className={`pop-nav flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 text-sm ${
                 active
-                  ? "border-ink bg-sun font-extrabold text-ink shadow-pop-sm"
+                  ? "border-[#E8CFCB] bg-sun font-extrabold text-ink"
                   : "border-transparent font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               }`}
             >
@@ -45,8 +47,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
 
-      <div className="border-t-2 border-dashed border-slate-300 p-4">
-        <div className="rounded-2xl border-2 border-slate-300 bg-slate-50 px-3 py-2.5">
+      <div className="border-t border-[#EFE4E0] p-4">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5">
           <p className="truncate text-xs font-bold text-slate-800">{user.name}</p>
           <p className="truncate text-[11px] text-slate-500">{user.branch?.name ?? "كل الفروع"}</p>
         </div>

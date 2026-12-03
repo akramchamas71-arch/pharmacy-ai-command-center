@@ -1,8 +1,8 @@
 
 /* ============================================================
    الشكل الرقمي (Digital) — طبقة شكلية فقط، لا تغيّر أي منطق أو بيانات.
-   html.digital          : فاتح بألوان الصيدلية (أخضر + أبيض) — الافتراضي
-   html.digital.night    : داكن (للعمل الليلي)
+   html.digital          : فاتح بألوان تطبيق CareLink (عنابي + عاجي) — الافتراضي
+   html.digital.night    : داكن بنفس الألوان (للعمل الليلي)
    بدون الصنف digital    : الشكل الكلاسيكي
    ============================================================ */
 html { scrollbar-gutter: stable; }
@@ -11,61 +11,62 @@ html { scrollbar-gutter: stable; }
 .dx-clock { display: none; }
 
 .digital {
+  /* CareLink twin (3 Dec 2026): same palette as the customer app — plum #93545F on warm ivory #FBF6F3. */
   color-scheme: light;
-  --digit: var(--font-rajdhani), "Rajdhani", var(--font-tajawal), sans-serif;
-  --ink: #0f2a24; --line: #c3ddd1; --surface-2: #e5f5ed; --sun: #0f9d73; --accent: #0f9d73;
-  --dx-card-a: #ffffff; --dx-card-b: #f4fbf8;
-  --dx-edge: rgba(16, 150, 110, 0.30); --dx-edge-soft: rgba(16, 150, 110, 0.20); --dx-edge-hi: rgba(16, 150, 110, 0.60);
-  --dx-glow: 0 8px 24px -14px rgba(16, 110, 85, 0.40);
-  --dx-t9: #0f2a24; --dx-t7: #284a41; --dx-t6: #3c5d54; --dx-t5: #52726a; --dx-t4: #5b786f; --dx-t3: #8fb0a5;
-  --dx-ink-text: #0a6a4c; --dx-brand-text: #0a7a58; --dx-brand-text-soft: #0a6a4c;
-  --dx-rose: #c92c47; --dx-emerald: #0b7a4f; --dx-amber: #8f5a00; --dx-sky: #1d6fb8;
-  --dx-slate50: rgba(15, 157, 115, 0.06); --dx-slate100: rgba(15, 157, 115, 0.11); --dx-slate400: #8aa59b;
-  --dx-brand-bg: rgba(15, 157, 115, 0.12); --dx-emerald-bg: rgba(18, 161, 80, 0.13);
-  --dx-amber-bg: rgba(245, 170, 30, 0.18); --dx-rose-bg: rgba(220, 60, 90, 0.10); --dx-sky-bg: rgba(47, 125, 225, 0.12);
-  --dx-d-brand: #0f9d73; --dx-d-emerald: #12a150; --dx-d-amber: #e08a00; --dx-d-rose: #d6345a; --dx-d-sky: #2f7de1; --dx-d-violet: #6d5bd0; --dx-d-indigo: #4f5bd5;
-  --dx-primary: linear-gradient(135deg, #14b98a, #0f9d73); --dx-primary-ink: #ffffff; --dx-primary-glow: 0 6px 18px -6px rgba(15, 157, 115, 0.75);
-  --dx-btn-bg: rgba(15, 157, 115, 0.08); --dx-btn-text: #0a6a4c; --dx-btn-edge: rgba(15, 157, 115, 0.45); --dx-btn-hover: rgba(15, 157, 115, 0.16);
-  --dx-input-bg: #ffffff; --dx-popover: #ffffff; --dx-backdrop: rgba(10, 40, 32, 0.45);
-  --dx-aside: linear-gradient(180deg, #ffffff, #ecf8f2);
-  --dx-active: linear-gradient(270deg, rgba(15, 157, 115, 0.20), rgba(15, 157, 115, 0.05)); --dx-active-text: #08684a;
-  --dx-th-bg: #e0f4ea; --dx-th-text: #0a6a4c; --dx-row-hover: rgba(15, 157, 115, 0.07); --dx-row-line: rgba(16, 150, 110, 0.15);
-  --dx-num-glow: 0 0 14px rgba(16, 185, 129, 0.26);
-  --dx-clock: #0a7a58; --dx-clock-glow: 0 0 12px rgba(16, 185, 129, 0.35);
-  --dx-live: #0b8f5f; --dx-scroll: #a9d6c5;
-  --dx-bg-line: rgba(15, 157, 115, 0.06);
-  --dx-bg-a: radial-gradient(900px 500px at 90% -10%, rgba(18, 184, 134, 0.14), transparent 60%);
-  --dx-bg-b: radial-gradient(800px 520px at -6% 108%, rgba(14, 154, 160, 0.12), transparent 60%);
-  --dx-page: linear-gradient(160deg, #f4fbf8, #eaf6f1 55%, #eff7fb);
-  --dx-mark: linear-gradient(135deg, #14b98a, #0f9d73); --dx-mark-ink: #ffffff;
+  --digit: var(--font-tajawal), "Tahoma", sans-serif;
+  --ink: #3A3436; --line: #E8DAD5; --surface-2: #F6ECE9; --sun: #93545F; --accent: #93545F;
+  --dx-card-a: #ffffff; --dx-card-b: #ffffff;
+  --dx-edge: #E8DAD5; --dx-edge-soft: #EFE4E0; --dx-edge-hi: #C9A1A7;
+  --dx-glow: 0 6px 20px -14px rgba(90, 50, 58, 0.35);
+  --dx-t9: #3A3436; --dx-t7: #4E4648; --dx-t6: #645A5C; --dx-t5: #7A6E70; --dx-t4: #8F8385; --dx-t3: #B5A9AB;
+  --dx-ink-text: #93545F; --dx-brand-text: #93545F; --dx-brand-text-soft: #7A3F4A;
+  --dx-rose: #B4283F; --dx-emerald: #2E7D5B; --dx-amber: #9A6200; --dx-sky: #2F6E9E;
+  --dx-slate50: #FBF6F3; --dx-slate100: #F6ECE9; --dx-slate400: #B5A9AB;
+  --dx-brand-bg: #F6E9E7; --dx-emerald-bg: #E6F3EC;
+  --dx-amber-bg: #FBF0DC; --dx-rose-bg: #FBE6E9; --dx-sky-bg: #E5EFF7;
+  --dx-d-brand: #93545F; --dx-d-emerald: #3E9B70; --dx-d-amber: #D18A1E; --dx-d-rose: #C9405A; --dx-d-sky: #4A86B8; --dx-d-violet: #8A6BB5; --dx-d-indigo: #6B6FB8;
+  --dx-primary: #93545F; --dx-primary-ink: #ffffff; --dx-primary-glow: 0 6px 16px -8px rgba(147, 84, 95, 0.55);
+  --dx-btn-bg: #ffffff; --dx-btn-text: #93545F; --dx-btn-edge: #E8CFCB; --dx-btn-hover: #F6E9E7;
+  --dx-input-bg: #ffffff; --dx-popover: #ffffff; --dx-backdrop: rgba(58, 52, 54, 0.45);
+  --dx-aside: #ffffff;
+  --dx-active: #F6E9E7; --dx-active-text: #93545F;
+  --dx-th-bg: #F6ECE9; --dx-th-text: #7A3F4A; --dx-row-hover: #FBF3F1; --dx-row-line: #F0E5E1;
+  --dx-num-glow: none;
+  --dx-clock: #93545F; --dx-clock-glow: none;
+  --dx-live: #3E9B70; --dx-scroll: #DCC5C1;
+  --dx-bg-line: transparent;
+  --dx-bg-a: radial-gradient(900px 500px at 90% -10%, rgba(201, 161, 167, 0.16), transparent 60%);
+  --dx-bg-b: radial-gradient(800px 520px at -6% 108%, rgba(232, 207, 203, 0.22), transparent 60%);
+  --dx-page: #FBF6F3;
+  --dx-mark: #93545F; --dx-mark-ink: #ffffff;
 }
 .digital.night {
   color-scheme: dark;
-  --ink: #e8f3ff; --line: #1e3566; --surface-2: #0f1e48; --sun: #22d3ee; --accent: #22d3ee;
-  --dx-card-a: rgba(17, 33, 76, 0.80); --dx-card-b: rgba(8, 17, 40, 0.93);
-  --dx-edge: rgba(56, 189, 248, 0.30); --dx-edge-soft: rgba(56, 189, 248, 0.20); --dx-edge-hi: rgba(34, 211, 238, 0.60);
-  --dx-glow: 0 0 22px -6px rgba(34, 211, 238, 0.45);
-  --dx-t9: #eef7ff; --dx-t7: #cfe0f7; --dx-t6: #a3b9dc; --dx-t5: #8aa2c8; --dx-t4: #7790ba; --dx-t3: #556b94;
-  --dx-ink-text: #8ff3ff; --dx-brand-text: #67e8f9; --dx-brand-text-soft: #cffafe;
-  --dx-rose: #ff8da3; --dx-emerald: #34f5a1; --dx-amber: #ffc447; --dx-sky: #7dd3fc;
-  --dx-slate50: rgba(120, 150, 210, 0.09); --dx-slate100: rgba(120, 150, 210, 0.14); --dx-slate400: #5a74a6;
-  --dx-brand-bg: rgba(34, 211, 238, 0.12); --dx-emerald-bg: rgba(52, 245, 161, 0.12);
-  --dx-amber-bg: rgba(255, 196, 71, 0.12); --dx-rose-bg: rgba(255, 92, 122, 0.14); --dx-sky-bg: rgba(96, 165, 250, 0.14);
-  --dx-d-brand: #22d3ee; --dx-d-emerald: #34f5a1; --dx-d-amber: #ffc447; --dx-d-rose: #ff5c7a; --dx-d-sky: #60a5fa; --dx-d-violet: #a78bfa; --dx-d-indigo: #7c8bff;
-  --dx-primary: linear-gradient(135deg, #22d3ee, #4f9dff); --dx-primary-ink: #021019; --dx-primary-glow: 0 0 20px -4px rgba(34, 211, 238, 0.7);
-  --dx-btn-bg: rgba(34, 211, 238, 0.07); --dx-btn-text: #c4f4ff; --dx-btn-edge: rgba(34, 211, 238, 0.38); --dx-btn-hover: rgba(34, 211, 238, 0.16);
-  --dx-input-bg: #07112b; --dx-popover: #0b1d44; --dx-backdrop: rgba(2, 6, 17, 0.72);
-  --dx-aside: linear-gradient(180deg, rgba(9, 19, 43, 0.92), rgba(4, 8, 19, 0.96));
-  --dx-active: linear-gradient(270deg, rgba(34, 211, 238, 0.20), rgba(34, 211, 238, 0.04)); --dx-active-text: #7ef0ff;
-  --dx-th-bg: rgba(34, 211, 238, 0.10); --dx-th-text: #8fe9ff; --dx-row-hover: rgba(34, 211, 238, 0.07); --dx-row-line: rgba(56, 189, 248, 0.10);
-  --dx-num-glow: 0 0 16px rgba(34, 211, 238, 0.42);
-  --dx-clock: #8ff3ff; --dx-clock-glow: 0 0 14px rgba(34, 211, 238, 0.7);
-  --dx-live: #34f5a1; --dx-scroll: #1c3a74;
-  --dx-bg-line: rgba(56, 189, 248, 0.045);
-  --dx-bg-a: radial-gradient(900px 500px at 88% -8%, rgba(34, 211, 238, 0.13), transparent 60%);
-  --dx-bg-b: radial-gradient(800px 520px at -6% 108%, rgba(167, 139, 250, 0.13), transparent 60%);
-  --dx-page: linear-gradient(160deg, #040813, #061029 55%, #080a26);
-  --dx-mark: linear-gradient(135deg, #0b2a63, #0e4f78); --dx-mark-ink: #8ff3ff;
+  --ink: #F3E9E6; --line: #3E3134; --surface-2: #2A2124; --sun: #D49AA3; --accent: #D49AA3;
+  --dx-card-a: #262022; --dx-card-b: #262022;
+  --dx-edge: #3E3134; --dx-edge-soft: #352A2D; --dx-edge-hi: #8E5E66;
+  --dx-glow: 0 8px 24px -14px rgba(0, 0, 0, 0.6);
+  --dx-t9: #F3E9E6; --dx-t7: #E2D4D1; --dx-t6: #C7B7B4; --dx-t5: #AA9A97; --dx-t4: #938380; --dx-t3: #6E5F5D;
+  --dx-ink-text: #E5B3BA; --dx-brand-text: #E5B3BA; --dx-brand-text-soft: #F3D3D8;
+  --dx-rose: #FF8FA3; --dx-emerald: #7FD8AE; --dx-amber: #F2C26B; --dx-sky: #9CC8EC;
+  --dx-slate50: #1F1A1C; --dx-slate100: #2A2124; --dx-slate400: #6E5F5D;
+  --dx-brand-bg: rgba(212, 154, 163, 0.14); --dx-emerald-bg: rgba(127, 216, 174, 0.12);
+  --dx-amber-bg: rgba(242, 194, 107, 0.12); --dx-rose-bg: rgba(255, 143, 163, 0.12); --dx-sky-bg: rgba(156, 200, 236, 0.12);
+  --dx-d-brand: #D49AA3; --dx-d-emerald: #7FD8AE; --dx-d-amber: #F2C26B; --dx-d-rose: #FF8FA3; --dx-d-sky: #9CC8EC; --dx-d-violet: #C4A8E8; --dx-d-indigo: #A9AEF0;
+  --dx-primary: #B36D78; --dx-primary-ink: #ffffff; --dx-primary-glow: 0 6px 16px -8px rgba(179, 109, 120, 0.6);
+  --dx-btn-bg: #262022; --dx-btn-text: #E5B3BA; --dx-btn-edge: #4A3A3E; --dx-btn-hover: #33292C;
+  --dx-input-bg: #1F1A1C; --dx-popover: #2A2124; --dx-backdrop: rgba(10, 6, 8, 0.7);
+  --dx-aside: #221C1E;
+  --dx-active: rgba(212, 154, 163, 0.16); --dx-active-text: #F3D3D8;
+  --dx-th-bg: #2E2427; --dx-th-text: #E5B3BA; --dx-row-hover: rgba(212, 154, 163, 0.07); --dx-row-line: #33292C;
+  --dx-num-glow: none;
+  --dx-clock: #E5B3BA; --dx-clock-glow: none;
+  --dx-live: #7FD8AE; --dx-scroll: #4A3A3E;
+  --dx-bg-line: transparent;
+  --dx-bg-a: radial-gradient(900px 500px at 88% -8%, rgba(179, 109, 120, 0.14), transparent 60%);
+  --dx-bg-b: none;
+  --dx-page: #1A1517;
+  --dx-mark: #B36D78; --dx-mark-ink: #ffffff;
 }
 
 .digital body {
@@ -224,3 +225,8 @@ html { scrollbar-gutter: stable; }
 @keyframes dx-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) { .dx-live i { animation: none; } }
 @media print { .digital { color-scheme: light; } .digital body { background: #fff; color: #000; } .dx-clock { display: none !important; } }
+
+/* CareLink twin: soft rounded cards and pills like the customer app */
+.digital [class*="rounded-[28px]"] { border-radius: 24px; }
+.digital h1.bg-sun { border-radius: 16px; }
+.digital .pop-nav { border-radius: 14px; }

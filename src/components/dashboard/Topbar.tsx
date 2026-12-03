@@ -23,10 +23,10 @@ export function Topbar({ onMenuClick }: { onMenuClick?: () => void }) {
   }
 
   return (
-    <header className="flex items-center justify-between rounded-full border-[2.5px] border-ink bg-white px-4 py-2 shadow-pop-sm md:px-6">
+    <header className="flex items-center justify-between rounded-[20px] border border-[#E8DAD5] bg-white px-4 py-2 md:px-6">
       <button
         onClick={onMenuClick}
-        className="rounded-full border-2 border-ink px-3 py-1 text-slate-700 shadow-[0_2px_0_#1d2b4f] hover:bg-slate-100 md:hidden"
+        className="rounded-xl border border-[#E8CFCB] px-3 py-1 text-slate-700 hover:bg-slate-100 md:hidden"
         aria-label="القائمة"
       >
         ☰

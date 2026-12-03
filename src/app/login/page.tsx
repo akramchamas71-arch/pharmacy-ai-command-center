@@ -46,11 +46,11 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 -rotate-[8deg] items-center justify-center rounded-full border-[2.5px] border-ink bg-brand-600 font-display text-3xl text-white shadow-pop-sm">
-            ص
-          </div>
-          <h1 className="font-display text-xl font-extrabold text-slate-900">PHARMACY AI COMMAND CENTER</h1>
-          <p className="mt-1 text-sm text-slate-600">مركز قيادة الصيدلية الذكي — تسجيل الدخول</p>
+          <img src="/brand/logo-mark.jpg" alt="" className="mx-auto mb-3 h-16 w-16 rounded-2xl object-cover" />
+          <p dir="ltr" className="text-[30px] font-bold leading-none tracking-wide" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+            <span className="text-[#4A4546]">care</span><span className="text-[#B07A7E]">link</span>
+          </p>
+          <p className="mt-2 text-sm font-bold text-slate-600">مركز القيادة — تسجيل الدخول</p>
         </div>
 
         <Card className="p-6">
