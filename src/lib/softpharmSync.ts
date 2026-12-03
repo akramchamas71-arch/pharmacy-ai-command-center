@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import sellingPriceLists from "@/data/softpharm-selling-prices.json";
+import ownerPriceList from "@/data/owner-prices.json";
 import { inferNames, type UnnamedRow } from "@/lib/softpharmNames";
 
 /**
@@ -38,6 +39,13 @@ const SELLING: Record<string, Map<string, number>> = Object.fromEntries(
   Object.entries(sellingPriceLists as unknown as Record<string, PriceList | string>)
     .filter((e): e is [string, PriceList] => typeof e[1] === "object" && !!e[1]?.prices)
     .map(([k, v]) => [k, new Map(Object.entries(v.prices).map(([n, p]) => [norm(n), p]))])
+);
+
+/** Prices the owner gave for items SoftPharm has no price for (src/data/owner-prices.json); they win over everything. */
+const OWNER_PRICES = new Map<string, number>(
+  Object.entries(ownerPriceList as Record<string, unknown>)
+    .filter((e): e is [string, number] => typeof e[1] === "number")
+    .map(([n, p]) => [norm(n), p])
 );
 
 async function d1(sql: string, params: string[] = []) {
@@ -124,7 +132,7 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       if (!pid) { notInApp++; continue; }
       seen.add(pid);
       const row = invByProduct.get(pid);
-      const sell = selling?.get(name);
+      const sell = OWNER_PRICES.get(name) ?? selling?.get(name);
       // New rows: the selling price when known; otherwise SoftPharm's cost as a placeholder (as the original
       // import did) so the item is not shown free — replaced as soon as that pharmacy's price list arrives.
       if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: sell ?? it.price }); continue; }
@@ -144,10 +152,11 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       }
     }
     // Selling prices also apply to rows that are out of stock today.
-    if (selling) {
+    if (selling || OWNER_PRICES.size) {
       for (const row of inv) {
         if (seen.has(row.productId)) continue;
-        const sell = selling.get(productName.get(row.productId) ?? "");
+        const pn = productName.get(row.productId) ?? "";
+        const sell = OWNER_PRICES.get(pn) ?? selling?.get(pn);
         if (sell !== undefined && Number(row.price.toString()) !== sell) {
           ops.push(prisma.inventory.update({ where: { id: row.id }, data: { price: sell } }));
           updated++;
