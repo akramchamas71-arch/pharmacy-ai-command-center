@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import sellingPriceLists from "@/data/softpharm-selling-prices.json";
+import { inferNames, type UnnamedRow } from "@/lib/softpharmNames";
 
 /**
  * SoftPharm → app sync (owner's rule, 2 Dec 2026: the selling prices are the ones in SoftPharm).
@@ -66,10 +67,19 @@ async function readBranch(key: string) {
     if (d.id === "names" || d.id.startsWith("nms")) for (const [h, n] of Object.entries(j.map ?? {})) names.set(h, n);
     else rows.push(...(j.rows ?? []));
   }
+  // Recover names the dashboard does not have (see softpharmNames.ts).
+  const toRow = (r: unknown[]): UnnamedRow => ({ key: String(r[1]), qty: Math.round(Number(r[2]) || 0), cost: Number(r[3]) || 0 });
+  const inferred = inferNames(
+    key,
+    names,
+    rows.filter((r) => !names.has(String(r[1]))).map(toRow),
+    rows.filter((r) => names.has(String(r[1]))).map(toRow)
+  );
+  console.log(`[softpharm] names ${JSON.stringify(inferred.stats)} e.g. ${JSON.stringify(inferred.sample ?? [])}`);
   const out = new Map<string, { qty: number; price: number }>();
   let unnamed = 0;
   for (const r of rows) {
-    const name = names.get(String(r[1]));
+    const name = names.get(String(r[1])) ?? inferred.names.get(String(r[1]));
     if (!name) { unnamed++; continue; }
     const qty = Math.max(0, Math.round(Number(r[2]) || 0));
     const price = Math.round((Number(r[3]) || 0) * 100) / 100;
