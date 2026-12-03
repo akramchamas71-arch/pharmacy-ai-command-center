@@ -42,6 +42,27 @@ const SELLING: Record<string, Map<string, number>> = Object.fromEntries(
     .map(([k, v]) => [k, new Map(Object.entries(v.prices).map(([n, p]) => [norm(n), p]))])
 );
 
+/**
+ * The app's product names come from SoftPharm's database, which cuts long names (e.g. "...SALICYLIC A"), while
+ * the stock reports print them in full ("...SALICYLIC ACID") — and sometimes the other way round. The pharmacists
+ * were right that every item has a price (owner, 3 Dec 2026): when the exact name is missing, take the report
+ * line whose name starts with ours (or ours with it), as long as every such line agrees on the price.
+ */
+function sellingPrice(list: Map<string, number> | undefined, name: string): number | undefined {
+  if (!list) return undefined;
+  const exact = list.get(name);
+  if (exact !== undefined) return exact;
+  if (name.length < 15) return undefined;
+  let found: number | undefined;
+  for (const [k, p] of list) {
+    if (k.startsWith(name) || (k.length >= 25 && name.startsWith(k))) {
+      if (found !== undefined && found !== p) return undefined;
+      found = p;
+    }
+  }
+  return found;
+}
+
 /** Prices the owner gave for items SoftPharm has no price for (src/data/owner-prices.json); they win over everything. */
 const OWNER_PRICES = new Map<string, number>(
   Object.entries(ownerPriceList as Record<string, unknown>)
@@ -139,7 +160,7 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       if (!pid) { notInApp++; continue; }
       seen.add(pid);
       const row = invByProduct.get(pid);
-      const sell = OWNER_PRICES.get(name) ?? selling?.get(name);
+      const sell = OWNER_PRICES.get(name) ?? sellingPrice(selling, name);
       // New rows: the selling price when known; otherwise SoftPharm's cost as a placeholder (as the original
       // import did) so the item is not shown free — replaced as soon as that pharmacy's price list arrives.
       if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: sell ?? it.price }); continue; }
@@ -163,7 +184,7 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       for (const row of inv) {
         if (seen.has(row.productId)) continue;
         const pn = productName.get(row.productId) ?? "";
-        const sell = OWNER_PRICES.get(pn) ?? selling?.get(pn);
+        const sell = OWNER_PRICES.get(pn) ?? sellingPrice(selling, pn);
         if (sell !== undefined && Number(row.price.toString()) !== sell) {
           ops.push(prisma.inventory.update({ where: { id: row.id }, data: { price: sell } }));
           updated++;
