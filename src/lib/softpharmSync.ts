@@ -68,7 +68,7 @@ async function readBranch(key: string) {
     else rows.push(...(j.rows ?? []));
   }
   // Recover names the dashboard does not have (see softpharmNames.ts).
-  const toRow = (r: unknown[]): UnnamedRow => ({ key: String(r[1]), qty: Math.round(Number(r[2]) || 0), cost: Number(r[3]) || 0 });
+  const toRow = (r: unknown[]): UnnamedRow => ({ key: String(r[1]), qty: Math.round(Number(r[2]) || 0), costs: r.slice(3, 8).map((v) => Number(v) || 0) });
   const inferred = inferNames(
     key,
     names,

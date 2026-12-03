@@ -44,12 +44,12 @@ function cipherBlocks(key: string): string[] {
   return out;
 }
 
-export type UnnamedRow = { key: string; qty: number; cost: number };
+export type UnnamedRow = { key: string; qty: number; costs: number[] };
 
-function costOk(a: number, b: number) {
-  if (!(a > 0) || !(b > 0)) return false;
+function costOk(costs: number[], b: number) {
+  if (!(b > 0)) return false;
   const alts = [b, (b * 89500) / 90000, (b * 90000) / 89500];
-  return alts.some((x) => Math.abs(x - a) <= Math.max(0.004, 0.002 * a));
+  return costs.some((a) => a > 0 && alts.some((x) => Math.abs(x - a) <= Math.max(0.004, 0.002 * a)));
 }
 
 /**
@@ -93,15 +93,26 @@ function match(named: Map<string, string>, rows: UnnamedRow[], report: ReportRow
     return true;
   };
 
-  const cand = new Map<string, string[]>();
-  const usedBy = new Map<string, number>();
-  for (const row of rows) {
-    const list = (byQty.get(row.qty) ?? []).filter((r) => costOk(row.cost, r[2]) && fits(row, r[0])).map((r) => r[0]);
-    cand.set(row.key, list);
-    for (const n of list) usedBy.set(n, (usedBy.get(n) ?? 0) + 1);
-  }
+  // Repeat: every sure match removes that name and that item, which can make others unique.
   const out = new Map<string, string>();
-  for (const [k, list] of cand) if (list.length === 1 && usedBy.get(list[0]) === 1) out.set(k, list[0]);
+  const takenNow = new Set<string>();
+  let left = rows;
+  for (let round = 0; round < 6 && left.length; round++) {
+    const cand = new Map<string, string[]>();
+    const usedBy = new Map<string, number>();
+    for (const row of left) {
+      const list = (byQty.get(row.qty) ?? [])
+        .filter((r) => !takenNow.has(r[0]) && costOk(row.costs, r[2]) && fits(row, r[0]))
+        .map((r) => r[0]);
+      cand.set(row.key, list);
+      for (const n of list) usedBy.set(n, (usedBy.get(n) ?? 0) + 1);
+    }
+    let added = 0;
+    for (const [k, list] of cand)
+      if (list.length === 1 && usedBy.get(list[0]) === 1) { out.set(k, list[0]); takenNow.add(list[0]); added++; }
+    if (!added) break;
+    left = left.filter((r) => !out.has(r.key));
+  }
   return { out, isEcb };
 }
 
