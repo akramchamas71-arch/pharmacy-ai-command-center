@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import sellingPriceLists from "@/data/softpharm-selling-prices.json";
 import ownerPriceList from "@/data/owner-prices.json";
+import ownerImageList from "@/data/owner-images.json";
 import { inferNames, type UnnamedRow } from "@/lib/softpharmNames";
 
 /**
@@ -101,6 +102,12 @@ async function readBranch(key: string) {
 export interface SyncReport { branch: string; items: number; updated: number; created: number; zeroed: number; notInApp: number; unnamed: number }
 
 export async function syncSoftpharm(): Promise<SyncReport[]> {
+  // Owner photos for products outside the beauty catalog (src/data/owner-images.json).
+  for (const [name, url] of Object.entries(ownerImageList as Record<string, string>)) {
+    if (name.startsWith("_") || typeof url !== "string") continue;
+    await prisma.product.updateMany({ where: { name, NOT: { imageUrl: url } }, data: { imageUrl: url } });
+  }
+
   const branches = await prisma.branch.findMany({ select: { id: true, whatsappNumber: true } });
   const products = await prisma.product.findMany({ select: { id: true, name: true } });
   const productId = new Map<string, string>(products.map((p: { id: string; name: string }) => [norm(p.name), p.id]));
