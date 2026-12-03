@@ -4,11 +4,11 @@ import type { Metadata } from "next";
 // https://<app>/privacy
 export const metadata: Metadata = {
   title: "سياسة الخصوصية | CareLink — Privacy Policy",
-  description: "سياسة الخصوصية لخدمة CareLink للطلب والتوصيل عبر واتساب.",
+  description: "سياسة الخصوصية لتطبيق CareLink وخدمة الطلب والتوصيل عبر واتساب.",
 };
 
 const CONTACT_WHATSAPP = "+961 79 003 663";
-const UPDATED = "4 تشرين الثاني 2026 / November 4, 2026";
+const UPDATED = "3 كانون الأول 2026 / December 3, 2026";
 
 const wrap: React.CSSProperties = {
   maxWidth: 820,
@@ -38,14 +38,16 @@ export default function PrivacyPage() {
           <p style={{ color: "#51607f", margin: 0 }}>آخر تحديث: {UPDATED}</p>
 
           <p>
-            تشرح هذه السياسة كيف تتعامل خدمة <strong>CareLink</strong> (خدمة طلب وتوصيل المنتجات الصيدلانية ومنتجات العناية عبر
-            واتساب، لبنان) مع المعلومات التي تصلنا عندما تراسلنا عبر واتساب أو تطلب منا خدمة.
+            تشرح هذه السياسة كيف تتعامل خدمة <strong>CareLink</strong> (تطبيق وخدمة طلب وتوصيل المنتجات الصيدلانية ومنتجات العناية
+            من صيدليات شريكة، لبنان) مع المعلومات التي تصلنا عندما تستعمل تطبيق CareLink أو تراسلنا عبر واتساب أو تطلب منا خدمة.
           </p>
 
           <h2 style={h2}>1. المعلومات التي نجمعها</h2>
           <p>
             رقم هاتفك واسمك كما يظهر في واتساب، ونص رسائلك والصور أو الملفات أو الرسائل الصوتية التي ترسلها لنا، وعنوان التوصيل
-            وتفاصيل طلبك (المنتجات والكميات وطريقة الدفع)، وتاريخ المحادثة ووقتها.
+            وتفاصيل طلبك (المنتجات والكميات وطريقة الدفع)، وتاريخ المحادثة ووقتها. وفي التطبيق: رقم هاتفك الذي تسجّل الدخول به، واسمك
+            وعنوانك ومنطقتك إن أدخلتها، وصور الوصفات الطبية التي ترفقها مع الطلب، وأسئلة الاستشارة والصور المرفقة بها. أما السلة
+            والمفضلة واللغة فتُحفظ على جهازك فقط. لا يطلب التطبيق موقعك الجغرافي ولا جهات الاتصال ولا يتتبعك عبر تطبيقات أخرى.
           </p>
 
           <h2 style={h2}>2. كيف نستخدمها</h2>
@@ -56,7 +58,8 @@ export default function PrivacyPage() {
 
           <h2 style={h2}>3. المساعد الآلي (الذكاء الاصطناعي)</h2>
           <p>
-            قد يقرأ مساعد آلي رسائلك ويجيب عنها ويقترح عليك الطلب، وقد يحوّل المحادثة إلى موظف بشري عند الحاجة. لا تعتمد على
+            قد يقرأ مساعد آلي رسائلك ويجيب عنها ويقترح عليك الطلب، وقد يحوّل المحادثة إلى موظف بشري عند الحاجة. صورة الوصفة الطبية تُستعمل فقط ليتحقق الصيدلي منها قبل صرف الدواء،
+            ولا نصرف دواءً يحتاج وصفة من دونها. لا تعتمد على
             المساعد الآلي في القرارات الطبية؛ استشر الصيدلي أو الطبيب دائماً. ولا ترسل لنا معلومات صحية إلا بالقدر اللازم
             لتنفيذ طلبك.
           </p>
@@ -77,7 +80,8 @@ export default function PrivacyPage() {
           <h2 style={h2}>6. حمايتك وحقوقك</h2>
           <p>
             نحمي البيانات بإجراءات تقنية وتنظيمية، منها تقييد الدخول إلى لوحة الإدارة بحسابات وصلاحيات والتحقق بخطوتين. يحق لك
-            طلب الاطلاع على بياناتك أو تصحيحها أو <strong>حذفها</strong> في أي وقت بمراسلتنا على واتساب على الرقم{" "}
+            طلب الاطلاع على بياناتك أو تصحيحها أو <strong>حذف حسابك وبياناتك</strong> في أي وقت من التطبيق (حسابي ← حذف حسابي)
+            أو من صفحة <a href="/delete-account">حذف الحساب</a>، أو بمراسلتنا على واتساب على الرقم{" "}
             <bdi dir="ltr">{CONTACT_WHATSAPP}</bdi> وسنستجيب خلال مدة معقولة. وتستطيع التوقف عن مراسلتنا في أي وقت.
           </p>
 
@@ -96,19 +100,22 @@ export default function PrivacyPage() {
         {/* ---------------- English ---------------- */}
         <section dir="ltr" lang="en" style={box}>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "20px 0 4px" }}>Privacy Policy — CareLink</h1>
-          <p style={{ color: "#51607f", margin: 0 }}>Last updated: November 4, 2026</p>
+          <p style={{ color: "#51607f", margin: 0 }}>Last updated: December 3, 2026</p>
 
           <p>
-            This policy explains how <strong>CareLink</strong> (an ordering and delivery service for pharmacy and personal-care
-            products via WhatsApp, Lebanon) handles the information we receive when you message us on WhatsApp or request a
-            service.
+            This policy explains how <strong>CareLink</strong> (an app and service for ordering pharmacy and personal-care products
+            from partner pharmacies with delivery, Lebanon) handles the information we receive when you use the CareLink app,
+            message us on WhatsApp or request a service.
           </p>
 
           <h2 style={h2}>1. Information we collect</h2>
           <p>
             Your phone number and the name shown on your WhatsApp profile; the text of your messages and any images, files or
             voice notes you send; your delivery address and order details (products, quantities, payment method); and the date
-            and time of the conversation.
+            and time of the conversation. In the app: the phone number you sign in with, your name, address and area if you
+            enter them, prescription photos you attach to an order, and consultation questions and photos. Your cart, favourites
+            and language are stored on your device only. The app does not request your location or contacts and does not track
+            you across other apps.
           </p>
 
           <h2 style={h2}>2. How we use it</h2>
@@ -121,7 +128,8 @@ export default function PrivacyPage() {
           <h2 style={h2}>3. Automated assistant (AI)</h2>
           <p>
             An automated assistant may read and answer your messages and suggest an order, and may hand the conversation over to
-            a human agent. Do not rely on the assistant for medical decisions; always consult a pharmacist or doctor. Please
+            a human agent. A prescription photo is used only so a pharmacist can check it before dispensing; we do not dispense a
+            prescription-only medicine without one. Do not rely on the assistant for medical decisions; always consult a pharmacist or doctor. Please
             share health information only as needed to fulfil your request.
           </p>
 
@@ -143,6 +151,7 @@ export default function PrivacyPage() {
           <p>
             We protect data with technical and organisational measures, including role-based access and two-step verification
             for our admin dashboard. You may ask to access, correct or <strong>delete</strong> your data at any time by
+            using «Delete my account» in the app (My account), the <a href="/delete-account">account deletion page</a>, or by
             messaging us on WhatsApp at <bdi>{CONTACT_WHATSAPP}</bdi>. You can stop messaging us at any time.
           </p>
 

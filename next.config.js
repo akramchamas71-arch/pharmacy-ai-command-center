@@ -8,6 +8,10 @@ const nextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  // Google Play (Trusted Web Activity) verifies the site through this file.
+  async rewrites() {
+    return [{ source: "/.well-known/assetlinks.json", destination: "/api/shop/assetlinks" }];
+  },
 };
 
 module.exports = nextConfig;

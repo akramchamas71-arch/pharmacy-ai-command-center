@@ -968,6 +968,11 @@ export default function ShopHome() {
             <div className="flex items-center justify-between rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-4">
               <span className="font-bold">{t("اللغة", "Language")}</span><LangToggle />
             </div>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 pt-1 text-xs">
+              <a href="/privacy" className="font-bold text-[#93545F] underline">{t("سياسة الخصوصية", "Privacy policy")}</a>
+              <a href="/delete-account" className="font-bold text-[#93545F] underline">{t("حذف حسابي وبياناتي", "Delete my account & data")}</a>
+            </div>
+            <p className="text-center text-[11px] leading-relaxed text-[#6B6163]">{t("المعلومات في التطبيق عامة ولا تغني عن استشارة الطبيب أو الصيدلي. الأدوية التي تحتاج وصفة لا تُصرف إلا بعد التحقق من الوصفة.", "Information in the app is general and does not replace a doctor or pharmacist. Prescription medicines are dispensed only after the prescription is checked.")}</p>
           </div>
         )}
 
