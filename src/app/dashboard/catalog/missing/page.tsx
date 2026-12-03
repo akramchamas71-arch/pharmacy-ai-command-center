@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/authServer";
-import { COSMETICS } from "@/lib/cosmetics";
+import { COSMETICS, UNAVAILABLE_NAMES } from "@/lib/cosmetics";
 import { CLARINS_CATALOG } from "@/lib/clarins";
 import { listDrafts } from "@/lib/catalogDrafts";
 import { PriceRows, PublishBar } from "./MissingClient";
@@ -36,7 +36,7 @@ export default async function MissingPage({ searchParams }: { searchParams: Prom
     ...CLARINS_CATALOG.filter((i) => !i.image).map((i) => i.raw),
   ];
 
-  const inStock = { qtyOnHand: { gt: 0 } };
+  const inStock = { qtyOnHand: { gt: 0 }, NOT: { product: { name: { in: UNAVAILABLE_NAMES } } } };
   const [priceCounts, imageCounts] = await Promise.all([
     prisma.inventory.groupBy({ by: ["branchId"], where: { ...inStock, price: { lte: 0 } }, _count: { _all: true } }),
     prisma.inventory.groupBy({ by: ["branchId"], where: { ...inStock, product: { name: { in: noPhotoNames } } }, _count: { _all: true } }),

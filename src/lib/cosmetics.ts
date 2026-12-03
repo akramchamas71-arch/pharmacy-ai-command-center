@@ -1,4 +1,9 @@
 import catalog from "@/data/cosmetics-catalog.json";
+import unavailable from "@/data/unavailable.json";
+
+/** Names the owner marked «غير متوفر» — hidden everywhere (see src/data/unavailable.json). */
+export const UNAVAILABLE_NAMES: string[] = unavailable.names;
+const UNAVAILABLE = new Set(UNAVAILABLE_NAMES);
 
 /**
  * Cosmetics / para-pharmacy catalog for the shop's «كوزماتيك» tab. Built from the pharmacies' stock
@@ -62,7 +67,7 @@ export function sameProductKey(name: string) {
     .join(" ");
 }
 const groups = new Map<string, CosmeticItem[]>();
-for (const i of ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw))) {
+for (const i of ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw) && !UNAVAILABLE.has(i.raw))) {
   const k = i.group ?? sameProductKey(i.raw);
   (groups.get(k) ?? groups.set(k, []).get(k)!).push(i);
 }
