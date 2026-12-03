@@ -19,6 +19,8 @@ export interface CosmeticItem {
   image: string | null;
   /** All raw names of the same product (pharmacies spell it differently); see sameProductKey. */
   raws?: string[];
+  /** Optional: items with the same group are one product even when their names differ a lot. */
+  group?: string;
 }
 
 export const COSMETIC_CATEGORIES: { key: string; label: string }[] = [
@@ -61,7 +63,7 @@ export function sameProductKey(name: string) {
 }
 const groups = new Map<string, CosmeticItem[]>();
 for (const i of ALL_COSMETICS.filter((i) => !OWN_TAB_BRANDS.test(i.raw))) {
-  const k = sameProductKey(i.raw);
+  const k = i.group ?? sameProductKey(i.raw);
   (groups.get(k) ?? groups.set(k, []).get(k)!).push(i);
 }
 export const COSMETICS: CosmeticItem[] = [...groups.values()].map((g) => {
