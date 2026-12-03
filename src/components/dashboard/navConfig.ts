@@ -10,12 +10,11 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "الرئيسية", icon: "🏠" },
+  // The app's catalog, arranged like the app (sections, photos, prices) — replaces the old لطافة/كوزماتيك/Deborah tabs.
+  { href: "/dashboard/catalog", label: "كتالوج التطبيق", icon: "🛍️", anyOf: [PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.PRODUCTS_MANAGE] },
   { href: "/dashboard/branches", label: "الفروع", icon: "🏬", anyOf: [PERMISSION_KEYS.BRANCHES_MANAGE] },
   { href: "/dashboard/suppliers", label: "الشركات الشريكة", icon: "🤝", anyOf: [PERMISSION_KEYS.BRANCHES_MANAGE] },
   { href: "/dashboard/products", label: "المنتجات", icon: "💊", anyOf: [PERMISSION_KEYS.PRODUCTS_MANAGE] },
-  { href: "/dashboard/lattafa", label: "عطور لطافة", icon: "✨", anyOf: [PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.PRODUCTS_MANAGE] },
-  { href: "/dashboard/cosmetics", label: "كوزماتيك", icon: "🧴", anyOf: [PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.PRODUCTS_MANAGE] },
-  { href: "/dashboard/deborah", label: "Deborah", icon: "💄", anyOf: [PERMISSION_KEYS.ORDERS_READ, PERMISSION_KEYS.PRODUCTS_MANAGE] },
   { href: "/dashboard/consultations", label: "الاستشارات", icon: "🩺", anyOf: [PERMISSION_KEYS.WHATSAPP_SEND] },
   { href: "/dashboard/inventory", label: "المخزون", icon: "📦", anyOf: [PERMISSION_KEYS.INVENTORY_READ] },
   { href: "/dashboard/orders", label: "الطلبات", icon: "🧾", anyOf: [PERMISSION_KEYS.ORDERS_READ] },
