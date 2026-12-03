@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/authServer";
 import { COSMETICS, COSMETIC_RAW_NAMES } from "@/lib/cosmetics";
 import { CLARINS_CATALOG } from "@/lib/clarins";
 import lattafa from "@/data/lattafa-catalog.json";
+import zippo from "@/data/zippo-catalog.json";
 import deborah from "@/data/deborah-catalog.json";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ const SECTIONS: { key: string; label: string; img: string }[] = [
   { key: "hair", label: "العناية بالشعر", img: "/official/loreal/t48.jpg" },
   { key: "pharmacy", label: "الأدوية", img: "/official/lrp/l11.jpg" },
   { key: "lattafa", label: "العطور (لطافة)", img: "/lattafa/LAT-5846.jpg" },
+  { key: "zippo", label: "نظارات ZIPPO", img: "/zippo/OB21-22.jpg" },
   { key: "perfume", label: "عطور ومزيلات", img: "/lattafa/LAT-5846.jpg" },
   { key: "baby", label: "حليب الأطفال والطفل", img: "/official/novalac/n00.jpg" },
   { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg" },
@@ -94,6 +96,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     const all = (lattafa as { id: string; brand: string; name: string; size: string; price: number; image: string | null }[])
       .filter((i) => hit(`${i.brand} ${i.name} ${i.size}`))
       .map((i) => ({ id: i.id, name: `${i.name} ${i.size}`, brand: i.brand, image: i.image, price: i.price, note: "سعر ثابت من شركة لطافة" }));
+    const f = all.filter((c) => (miss === "img" ? !c.image : miss === "price" ? !c.price : true));
+    total = f.length; cards = f.slice(0, page * PAGE); more = f.length > cards.length;
+  } else if (sec === "zippo") {
+    const all = (zippo as { id: string; name: string; size: string; code: string | null; price: number; image: string | null; diopters?: string[] }[])
+      .filter((i) => hit(`ZIPPO ${i.name} ${i.code ?? ""}`))
+      .map((i) => ({ id: i.id, name: `${i.name} (${i.code ?? ""})`, brand: "ZIPPO", image: i.image, price: i.price, note: i.diopters?.length ? `القياسات ${i.diopters.join(" ")}` : i.size }));
     const f = all.filter((c) => (miss === "img" ? !c.image : miss === "price" ? !c.price : true));
     total = f.length; cards = f.slice(0, page * PAGE); more = f.length > cards.length;
   } else if (sec === "deborah") {

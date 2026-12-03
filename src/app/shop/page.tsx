@@ -19,14 +19,14 @@ function tipIndex(offset = 0) {
 interface Product { id: string; name: string; brand: string | null; type: string; available: boolean; price?: number | null; image?: string | null }
 interface DItem { id: string; name: string; cat: string; price: number; image: string; brand?: string; shades?: string | null; images?: string[]; inStock?: boolean }
 interface CItem { id: string; name: string; type: string; price: number | null; image: string | null; available: boolean }
-interface LItem { id: string; brand: string; brandKey: string; name: string; size: string; price: number; isNew: boolean; image: string | null }
+interface LItem { id: string; brand: string; brandKey: string; name: string; size: string; price: number; isNew: boolean; image: string | null; diopters?: string[]; code?: string | null }
 type CartLine =
   | { kind: "pharmacy"; key: string; product: Product; qty: number }
   | { kind: "lattafa"; key: string; item: LItem; qty: number }
   | { kind: "deborah"; key: string; item: DItem; qty: number }
   | { kind: "clarins"; key: string; item: DItem; qty: number };
 interface Me { name: string | null; phone: string; address: string | null }
-type Tab = "home" | "categories" | "favorites" | "cart" | "account" | "search" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "deborah" | "clarins";
+type Tab = "home" | "categories" | "favorites" | "cart" | "account" | "search" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "zippo" | "deborah" | "clarins";
 
 const RX = (t: string) => t === "PRESCRIPTION";
 const CTRL = (t: string) => t === "CONTROLLED";
@@ -78,7 +78,7 @@ function Icon({ d, size = 22, fill = "none", className = "" }: { d: string; size
 
 export default function ShopHome() {
   const router = useRouter();
-  const COS_TABS: Tab[] = ["cosmetics", "lattafa", "deborah", "clarins"];
+  const COS_TABS: Tab[] = ["cosmetics", "lattafa", "zippo", "deborah", "clarins"];
   const { t, lang } = useLang();
   const COS_EN: Record<string, string> = { skin: "Skin care", makeup: "Makeup", perfume: "Fragrance & deo", hair: "Hair", baby: "Baby & milk", body: "Personal care", dental: "Dental", devices: "Devices & supplies", food: "Food" };
   const COS_AR: Record<string, string> = { skin: "العناية بالبشرة", makeup: "المكياج", perfume: "العطور ومزيلات العرق", hair: "العناية بالشعر", baby: "حليب الأطفال والطفل", body: "العناية الشخصية", dental: "الأسنان", devices: "أجهزة ومستلزمات", food: "أغذية" };
@@ -108,6 +108,11 @@ export default function ShopHome() {
   const [brand, setBrand] = useState<string>("NEW");
   const [lq, setLq] = useState("");
   const [shown, setShown] = useState(40);
+
+  // ZIPPO eyewear (sold like Lattafa)
+  const [zcat, setZcat] = useState<LItem[] | null>(null);
+  const [zsel, setZsel] = useState<string>("READING");
+  const [zpow, setZpow] = useState<string>("+1.50");
 
   // consultation
   const [cText, setCText] = useState("");
@@ -189,6 +194,12 @@ export default function ShopHome() {
       shopFetch<{ items: LItem[] }>("/api/shop/lattafa").then((d) => setCatalog(d.items)).catch(() => setCatalog([]));
     }
   }, [tab, catalog]);
+
+  useEffect(() => {
+    if ((tab === "zippo" || tab === "search") && !zcat) {
+      shopFetch<{ items: LItem[] }>("/api/shop/zippo").then((d) => setZcat(d.items)).catch(() => setZcat([]));
+    }
+  }, [tab, zcat]);
 
   useEffect(() => {
     if ((tab === "deborah" || tab === "search") && !ditems) {
@@ -330,8 +341,9 @@ export default function ShopHome() {
     for (const i of kitems ?? []) if (hit(`${i.brand ?? ""} ${i.name}`)) out.push({ kind: "clarins", key: `k-${i.id}`, item: i, qty: 1 });
     for (const i of ditems ?? []) if (hit(`DEBORAH ${i.name}`)) out.push({ kind: "deborah", key: `d-${i.id}`, item: i, qty: 1 });
     for (const i of catalog ?? []) if (hit(`${i.brand} ${i.brandKey} ${i.name}`)) out.push({ kind: "lattafa", key: `l-${i.id}`, item: i, qty: 1 });
+    for (const i of zcat ?? []) if (!i.diopters?.length && hit(`ZIPPO نظارة ${i.name} ${i.code ?? ""}`)) out.push({ kind: "lattafa", key: `l-${i.id}`, item: i, qty: 1 });
     return out.slice(0, 30);
-  }, [gq, kitems, ditems, catalog]);
+  }, [gq, kitems, ditems, catalog, zcat]);
 
   const needsRx = cart.some((l) => l.kind === "pharmacy" && RX(l.product.type));
   const count = cart.reduce((s, l) => s + l.qty, 0);
@@ -415,7 +427,7 @@ export default function ShopHome() {
 
   const CosSwitcher = () => (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-      {([["cosmetics", t("كل التجميل والعناية", "All beauty & care")], ["clarins", "Clarins · Clinique"], ["deborah", "Deborah"], ["lattafa", t("عطور لطافة", "Lattafa perfumes")]] as const).map(([k, label]) => (
+      {([["cosmetics", t("كل التجميل والعناية", "All beauty & care")], ["clarins", "Clarins · Clinique"], ["deborah", "Deborah"], ["lattafa", t("عطور لطافة", "Lattafa perfumes")], ["zippo", t("نظارات ZIPPO", "ZIPPO eyewear")]] as const).map(([k, label]) => (
         <button key={k} onClick={() => setTab(k)} className={chip(tab === k)}>{label}</button>
       ))}
     </div>
@@ -439,6 +451,7 @@ export default function ShopHome() {
     { key: "hair", label: t("العناية بالشعر", "Hair care"), img: "/official/loreal/t48.jpg", go: () => openCosmetics("hair") },
     { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
     { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
+    { key: "eyewear", label: t("النظارات", "Eyewear"), img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
     { key: "baby", label: t("حليب الأطفال والطفل", "Baby milk & care"), img: "/official/novalac/n00.jpg", go: () => openCosmetics("baby") },
   ];
 
@@ -457,6 +470,7 @@ export default function ShopHome() {
     ["Maybelline", () => openCosmetics("makeup", "MAYBELLINE")],
     ["Deborah", () => setTab("deborah")],
     [t("لطافة", "Lattafa"), () => setTab("lattafa")],
+    ["ZIPPO", () => setTab("zippo")],
     ["Novalac", () => openCosmetics("baby", "NOVALAC")],
     ["Optimal", () => openCosmetics("baby", "OPTIMAL")],
   ];
@@ -802,6 +816,39 @@ export default function ShopHome() {
           </div>
         )}
 
+        {/* ---------- ZIPPO EYEWEAR ---------- */}
+        {tab === "zippo" && (() => {
+          const cats: [string, string][] = [["READING", t("نظارات قراءة", "Reading")], ["BLUE", t("فلتر الضوء الأزرق", "Blue light")], ["SUN", t("نظارات شمسية", "Sunglasses")], ["POLAR", "Polarized"], ["GIFT", t("علبة هدية", "Gift box")]];
+          const list = (zcat ?? []).filter((i) => i.brandKey === zsel);
+          const powers = ["+1.00", "+1.50", "+2.00", "+2.50", "+3.00", "+3.50"];
+          const withPower = (i: LItem): LItem => (i.diopters?.length ? { ...i, id: `${i.id}|${zpow}`, size: `${t("القياس", "Power")} ${zpow}` } : i);
+          return (
+            <div className="space-y-3">
+              <PageHead title={t("نظارات ZIPPO", "ZIPPO eyewear")} sub={t("قراءة · فلتر أزرق · شمسية · Polarized", "Reading · Blue light · Sun · Polarized")} back="categories" />
+              <CosSwitcher />
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+                {cats.map(([k, label]) => <button key={k} className={chip(zsel === k)} onClick={() => { setZsel(k); setShown(40); }}>{label}</button>)}
+              </div>
+              {(zsel === "READING" || zsel === "BLUE") && (
+                <div className="space-y-1.5">
+                  <p className="text-sm font-bold text-[#3A3436]">{t("اختر قياس النظارة", "Choose the power")}</p>
+                  <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+                    {powers.map((pw) => <button key={pw} dir="ltr" className={chip(zpow === pw)} onClick={() => setZpow(pw)}>{pw}</button>)}
+                  </div>
+                </div>
+              )}
+              {zcat === null && loading}
+              <Grid>
+                {list.slice(0, shown).map((i) => { const it = withPower(i); return <Card key={it.id} line={{ kind: "lattafa", key: `l-${it.id}`, item: it, qty: 1 }} />; })}
+              </Grid>
+              {list.length > shown && (
+                <button className={`${btn} w-full border border-[#E8DAD5] bg-[#fff] text-[#3A3436]`} onClick={() => setShown((s) => s + 40)}>{t("عرض المزيد", "Show more")} ({list.length - shown})</button>
+              )}
+              {note(t("نظارات القراءة مع حافظة، والشمسية مع حافظة OPA. علبة الهدية اختيارية (+5$). الأسعار بالدولار شاملة الضريبة، ونؤكد التوفر مع الشركة قبل التوصيل.", "Reading glasses come with a pouch, sunglasses with an OPA case. Gift box optional (+5$). Prices in USD incl. VAT; availability confirmed before delivery."))}
+            </div>
+          );
+        })()}
+
         {/* ---------- FAVORITES ---------- */}
         {tab === "favorites" && (
           <div className="space-y-3">
@@ -1020,7 +1067,7 @@ export default function ShopHome() {
               <div className="mt-4 space-y-1.5">
                 {v.brand && <p className="text-[13px] font-extrabold tracking-wide text-[#8C5A4F]">{v.brand}</p>}
                 <h1 className="text-[21px] font-extrabold leading-snug" dir="auto">{v.name}</h1>
-                {v.sub && <p className="text-sm text-[#6B6163]" dir="auto">{l.kind === "lattafa" ? t("الحجم", "Size") : t("الدرجات", "Shades")}: {v.sub}</p>}
+                {v.sub && <p className="text-sm text-[#6B6163]" dir="auto">{l.kind === "lattafa" ? (l.item.brand === "ZIPPO" ? t("التفاصيل", "Details") : t("الحجم", "Size")) : t("الدرجات", "Shades")}: {v.sub}</p>}
                 <div className="flex items-center gap-2 pt-1">
                   {v.price != null
                     ? <span className="text-[26px] font-extrabold text-[#93545F]">{usd(v.price)}</span>
