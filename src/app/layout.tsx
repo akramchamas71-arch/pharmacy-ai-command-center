@@ -26,7 +26,7 @@ const rajdhani = Rajdhani({
 });
 
 export const metadata: Metadata = {
-  title: "PHARMACY AI COMMAND CENTER",
+  title: "carelink — مركز القيادة",
   description: "مركز قيادة الصيدلية الذكي — لوحة التحكم",
   manifest: "/dashboard.webmanifest",
   icons: { icon: "/icons/dash-192.png", apple: "/icons/dash-apple-180.png" },
