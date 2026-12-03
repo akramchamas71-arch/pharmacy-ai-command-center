@@ -165,6 +165,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
           </p>
         </div>
         <div className="flex gap-2">
+          <Link href="/dashboard/catalog/missing" className="rounded-2xl border border-[#E8CFCB] bg-white px-4 py-2 text-sm font-bold text-[#93545F]">النواقص لكل صيدلية</Link>
           {sec && <Link href="/dashboard/catalog" className="rounded-2xl border border-[#E8CFCB] bg-white px-4 py-2 text-sm font-bold text-[#93545F]">← كل الأقسام</Link>}
           <a href="/shop" target="_blank" rel="noreferrer" className="rounded-2xl bg-[#93545F] px-4 py-2 text-sm font-bold text-white">فتح التطبيق ↗</a>
         </div>
