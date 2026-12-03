@@ -7,3 +7,9 @@ out/
 .DS_Store
 prisma/dev.db
 prisma/dev.db-journal
+
+# Android upload key — never commit
+*.keystore
+*.jks
+android/app/build/
+android/.gradle/
