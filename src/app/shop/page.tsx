@@ -26,7 +26,7 @@ type CartLine =
   | { kind: "deborah"; key: string; item: DItem; qty: number }
   | { kind: "clarins"; key: string; item: DItem; qty: number };
 interface Me { name: string | null; phone: string; address: string | null }
-type Tab = "home" | "categories" | "favorites" | "cart" | "account" | "search" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "zippo" | "deborah" | "clarins";
+type Tab = "home" | "categories" | "favorites" | "cart" | "account" | "search" | "consult" | "tips" | "pharmacy" | "cosmetics" | "lattafa" | "zippo" | "deborah" | "clarins" | "brands";
 
 const RX = (t: string) => t === "PRESCRIPTION";
 const CTRL = (t: string) => t === "CONTROLLED";
@@ -67,6 +67,7 @@ const P = {
   truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 18.5h.01M17 18.5h.01",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
+  tag: "M3 12V4h8l10 10-8 8zM7.5 7.5h.01",
 };
 function Icon({ d, size = 22, fill = "none", className = "" }: { d: string; size?: number; fill?: string; className?: string }) {
   return (
@@ -151,6 +152,12 @@ export default function ShopHome() {
   // cosmetics catalog
   const [cats, setCats] = useState<{ key: string; label: string }[]>([]);
   const [cbrands, setCbrands] = useState<{ key: string; label: string }[]>([]);
+  // category store + brand cards (Purplle-style, owner 5 Dec 2026)
+  type SSub = { key: string; ar: string; en: string; n: number; image: string | null };
+  const [store, setStore] = useState<{ key: string; ar: string; en: string; subs: SSub[] }[] | null>(null);
+  const [bcards, setBcards] = useState<{ key: string; label: string; n: number; image: string | null }[]>([]);
+  const [bq, setBq] = useState("");
+  const [homeRows, setHomeRows] = useState<Record<string, CItem[]>>({});
   const [cat, setCat] = useState("skin");
   const [cq, setCq] = useState("");
   const [citems, setCitems] = useState<CItem[] | null>(null);
@@ -267,7 +274,25 @@ export default function ShopHome() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
-  const listingTitle = (k: string) => k.startsWith("b:") ? cbrands.find((b) => b.key === k)?.label ?? k.slice(2) : (lang === "en" ? COS_EN[k] : COS_AR[k]);
+  useEffect(() => {
+    if ((tab === "home" || tab === "categories" || tab === "brands" || tab === "cosmetics") && !store) {
+      shopFetch<{ groups: NonNullable<typeof store>; brands: typeof bcards }>("/api/shop/store")
+        .then((d) => { setStore(d.groups); setBcards(d.brands); }).catch(() => setStore([]));
+    }
+    if (tab === "home" && Object.keys(homeRows).length === 0) {
+      for (const k of ["sunscreen", "milk", "lips"]) {
+        shopFetch<{ items: CItem[] }>(`/api/shop/cosmetics?cat=${k}&offset=0`)
+          .then((d) => setHomeRows((r) => ({ ...r, [k]: d.items.filter((i) => i.image).slice(0, 12) }))).catch(() => {});
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+  const subLabel = (k: string) => { for (const g of store ?? []) { const x = g.subs.find((s) => s.key === k); if (x) return lang === "en" ? x.en : x.ar; } return undefined; };
+  const listingTitle = (k: string) => k.startsWith("b:") ? (bcards.find((b) => b.key === k)?.label ?? cbrands.find((b) => b.key === k)?.label ?? k.slice(2)) : (subLabel(k) ?? (lang === "en" ? COS_EN[k] : COS_AR[k]));
+  function openGroup(key: string) {
+    setTab("categories");
+    setTimeout(() => document.getElementById(`grp-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  }
 
   function openCosmetics(c: string, term = "") {
     setCat(c);
@@ -436,6 +461,18 @@ export default function ShopHome() {
     </div>
   );
 
+  const BrandTile = ({ b, w = "" }: { b: { key: string; label: string; image: string | null }; w?: string }) => (
+    <button onClick={() => openCosmetics(b.key)} className={`${w} flex flex-col overflow-hidden rounded-[18px] border border-[#EFE3DF] bg-[#fff] text-start`}>
+      <span className="flex aspect-square w-full items-center justify-center bg-gradient-to-b from-[#F6E9E7] to-[#fff] p-2.5">
+        {b.image
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={b.image} alt="" loading="lazy" className="h-full w-full object-contain" />
+          : <span className="text-2xl font-extrabold text-[#B07A7E]" dir="ltr">{b.label.slice(0, 2)}</span>}
+      </span>
+      <span dir="ltr" className="truncate px-2 py-2 text-center text-[13px] font-extrabold tracking-wide text-[#3A3436]">{b.label}</span>
+    </button>
+  );
+
   const CosSwitcher = () => (
     <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
       {([["cosmetics", t("كل التجميل والعناية", "All beauty & care")], ["clarins", "Clarins · Clinique"], ["deborah", "Deborah"], ["lattafa", t("عطور لطافة", "Lattafa perfumes")], ["zippo", t("نظارات ZIPPO", "ZIPPO eyewear")]] as const).map(([k, label]) => (
@@ -486,9 +523,11 @@ export default function ShopHome() {
     ["Optimal", () => openCosmetics("b:OPTIMAL")],
   ];
 
-  const navItems: { k: Tab; label: string; d: string; active: boolean }[] = [
+  const navItems: { k: Tab; label: string; d: string; active: boolean; badge?: number }[] = [
     { k: "home", label: t("الرئيسية", "Home"), d: P.home, active: tab === "home" || tab === "search" },
-    { k: "categories", label: t("الأقسام", "Sections"), d: P.grid, active: tab === "categories" || tab === "pharmacy" || COS_TABS.includes(tab) },
+    { k: "categories", label: t("الأقسام", "Sections"), d: P.grid, active: tab === "categories" || tab === "pharmacy" || (COS_TABS.includes(tab) && !cat.startsWith("b:")) },
+    { k: "brands", label: t("الماركات", "Brands"), d: P.tag, active: tab === "brands" || (tab === "cosmetics" && cat.startsWith("b:")) },
+    { k: "cart", label: t("السلة", "Cart"), d: P.cart, active: tab === "cart", badge: count },
     { k: "account", label: t("حسابي", "Account"), d: P.user, active: tab === "account" || tab === "consult" || tab === "tips" },
   ];
 
@@ -585,6 +624,22 @@ export default function ShopHome() {
             )}
             {searchBox}
 
+            {tab === "home" && store && store.length > 0 && (
+              <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                {[...store.map((g) => ({ key: g.key, label: lang === "en" ? g.en : g.ar, img: g.subs[0]?.image ?? null, go: () => openGroup(g.key) })),
+                  { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
+                  { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") }].map((g) => (
+                  <button key={g.key} onClick={g.go} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
+                    <span className="flex h-[64px] w-[64px] items-center justify-center overflow-hidden rounded-full border-2 border-[#E8CFCB] bg-[#fff]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {g.img && <img src={g.img} alt="" className="h-[52px] w-[52px] object-contain" />}
+                    </span>
+                    <span className="line-clamp-2 text-center text-[11.5px] font-bold leading-tight">{g.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {tab === "search" && searchResults}
 
             {tab === "home" && (
@@ -625,6 +680,26 @@ export default function ShopHome() {
                   </section>
                 )}
 
+                {([["sunscreen", t("واقي الشمس", "Sunscreen")], ["milk", t("حليب الأطفال", "Baby milk")], ["lips", t("للشفاه", "For lips")]] as const).map(([k, title]) => (homeRows[k]?.length ?? 0) > 0 && (
+                  <section key={k} className="space-y-3">
+                    <SectionTitle title={title} action={t("عرض الكل", "See all")} onAction={() => openCosmetics(k)} />
+                    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                      {homeRows[k].map((i) => (
+                        <div key={i.id} className="w-[158px] shrink-0"><Card avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image }, qty: 1 }} /></div>
+                      ))}
+                    </div>
+                  </section>
+                ))}
+
+                {bcards.length > 0 && (
+                  <section className="space-y-3">
+                    <SectionTitle title={t("ماركات مختارة", "Brands in focus")} action={t("كل الماركات", "All brands")} onAction={() => setTab("brands")} />
+                    <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                      {bcards.filter((b) => b.image).slice(0, 12).map((b) => <BrandTile key={b.key} b={b} w="w-[118px] shrink-0" />)}
+                    </div>
+                  </section>
+                )}
+
                 <section className="space-y-3">
                   <SectionTitle title={t("تسوّق حسب العلامة التجارية", "Shop by brand")} />
                   <div className="flex flex-wrap gap-2">
@@ -658,48 +733,110 @@ export default function ShopHome() {
           </>
         )}
 
-        {/* ---------- CATEGORIES ---------- */}
+        {/* ---------- CATEGORIES (category store) ---------- */}
         {tab === "categories" && (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {searchBox}
             {gq.trim().length > 0 ? searchResults : <>
-            <h1 className="text-xl font-extrabold">{t("الأقسام", "Sections")}</h1>
-            <div className="space-y-2.5">
-              {[...sections,
-                { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg", go: () => { setKsel("ALL"); setTab("clarins"); } },
-                { key: "deborah", label: "Deborah", img: "/deborah/d01-hd.jpg", go: () => setTab("deborah") },
-                { key: "shampoo", label: t("الشامبو", "Shampoo"), img: "/official/owner/ketoral-shampoo.jpg", go: () => openCosmetics("shampoo") },
-                { key: "haircolor", label: t("صبغة الشعر", "Hair dye"), img: "/official/owner/garnier-cn-6-3.jpg", go: () => openCosmetics("haircolor") },
-                { key: "diapers", label: t("الحفاضات", "Diapers"), img: "/official/web3/k0.jpg", go: () => openCosmetics("diapers") },
-                { key: "milk", label: t("حليب الأطفال", "Baby milk"), img: "/official/owner/aptamil-ar-400.jpg", go: () => openCosmetics("milk") },
-                { key: "bottles", label: t("الرضاعات والمصّاصات", "Bottles & pacifiers"), img: "/official/optimal/770.jpg", go: () => openCosmetics("bottles") },
-                { key: "men", label: t("العناية للرجل", "Men's care"), img: "/official/carepanel/c88.jpg", go: () => openCosmetics("men") },
-                { key: "women", label: t("العناية للمرأة", "Women's care"), img: "/official/private/p0.jpg", go: () => openCosmetics("women") },
-                { key: "food", label: t("الأغذية", "Food"), img: "/official/owner/castania-fruits-nuts.jpg", go: () => openCosmetics("food") },
-                { key: "body", label: t("العناية الشخصية", "Personal care"), img: "/official/vichy/v17.jpg", go: () => openCosmetics("body") },
-                { key: "dental", label: t("الأسنان", "Dental"), img: "/official/optimal/32.jpg", go: () => openCosmetics("dental") },
-                { key: "devices", label: t("أجهزة ومستلزمات", "Devices & supplies"), img: "/official/optimal/13.jpg", go: () => openCosmetics("devices") },
-              ].map((s) => (
-                <button key={s.key} onClick={s.go} className="flex w-full items-center gap-3 rounded-[18px] border border-[#EFE3DF] bg-[#fff] p-2.5 text-start">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={s.img} alt="" className="h-14 w-14 rounded-xl object-contain" />
-                  <span className="flex-1 text-[15px] font-extrabold">{s.label}</span>
-                  <span className="text-[#6B6163] rtl:rotate-180"><Icon d={P.back} size={18} /></span>
-                </button>
-              ))}
-            </div>
-            {cbrands.length > 0 && (
-              <section className="space-y-2.5">
-                <h2 className="text-lg font-extrabold">{t("الشركات", "Brands")}</h2>
-                <div className="flex flex-wrap gap-2" dir="ltr">
-                  {[["Clarins", () => { setKsel("b:CLARINS"); setTab("clarins"); }], ["Clinique", () => { setKsel("b:CLINIQUE"); setTab("clarins"); }], ["Deborah", () => setTab("deborah")], ["Lattafa", () => setTab("lattafa")], ["ZIPPO", () => setTab("zippo")]].map(([l, go]) => (
-                    <button key={l as string} onClick={go as () => void} className={chip(false)}>{l as string}</button>
+            <h1 className="text-xl font-extrabold">{t("متجر الأقسام", "Category store")}</h1>
+            {store === null && loading}
+            {store && (
+              <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
+                {store.map((g) => (
+                  <button key={g.key} onClick={() => document.getElementById(`grp-${g.key}`)?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                    className="flex w-[104px] shrink-0 flex-col overflow-hidden rounded-[16px] border border-[#EFE3DF] bg-[#fff]">
+                    <span className="flex h-[96px] w-full items-center justify-center bg-[#F3E4DF] p-2">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {g.subs[0]?.image && <img src={g.subs[0].image} alt="" className="h-full w-full object-contain" />}
+                    </span>
+                    <span className="line-clamp-2 px-1.5 py-2 text-center text-[12.5px] font-extrabold leading-tight">{lang === "en" ? g.en : g.ar}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {(store ?? []).map((g, gi) => (
+              <section key={g.key} id={`grp-${g.key}`} className="-mx-4 scroll-mt-24 overflow-hidden"
+                style={{ background: ["linear-gradient(180deg,#F3E4DF 0%,#FBF6F3 100%)", "linear-gradient(180deg,#EFE1E6 0%,#FBF6F3 100%)", "linear-gradient(180deg,#F1E6DC 0%,#FBF6F3 100%)"][gi % 3] }}>
+                <h2 className="px-5 pb-3 pt-5 text-end text-[24px] font-extrabold uppercase tracking-[0.12em] text-[#93545F]">{lang === "en" ? g.en : g.ar}</h2>
+                <div className="flex gap-3 overflow-x-auto px-4 pb-5">
+                  {g.subs.map((s) => (
+                    <button key={s.key} onClick={() => openCosmetics(s.key)} className="flex w-[122px] shrink-0 flex-col items-center gap-2">
+                      <span className="flex h-[132px] w-[122px] items-center justify-center rounded-[20px] bg-[#fff] p-3 shadow-[0_6px_18px_rgba(147,84,95,0.12)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {s.image && <img src={s.image} alt="" loading="lazy" className="h-full w-full object-contain" />}
+                      </span>
+                      <span className="text-center text-[13px] font-extrabold uppercase leading-tight tracking-wide">{lang === "en" ? s.en : s.ar}</span>
+                    </button>
                   ))}
-                  {cbrands.map((b) => <button key={b.key} onClick={() => openCosmetics(b.key)} className={chip(false)}>{b.label}</button>)}
+                </div>
+              </section>
+            ))}
+
+            <section className="-mx-4 overflow-hidden" style={{ background: "linear-gradient(180deg,#EDE3DE 0%,#FBF6F3 100%)" }}>
+              <h2 className="px-5 pb-3 pt-5 text-end text-[24px] font-extrabold tracking-[0.12em] text-[#93545F]">{t("متاجر خاصة", "Special shops")}</h2>
+              <div className="flex gap-3 overflow-x-auto px-4 pb-5">
+                {[
+                  { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
+                  { key: "lattafa", label: t("عطور لطافة", "Lattafa perfumes"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
+                  { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg", go: () => { setKsel("ALL"); setTab("clarins"); } },
+                  { key: "deborah", label: "Deborah", img: "/deborah/d01-hd.jpg", go: () => setTab("deborah") },
+                  { key: "zippo", label: t("نظارات ZIPPO", "ZIPPO eyewear"), img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
+                ].map((s) => (
+                  <button key={s.key} onClick={s.go} className="flex w-[122px] shrink-0 flex-col items-center gap-2">
+                    <span className="flex h-[132px] w-[122px] items-center justify-center rounded-[20px] bg-[#fff] p-3 shadow-[0_6px_18px_rgba(147,84,95,0.12)]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={s.img} alt="" loading="lazy" className="h-full w-full object-contain" />
+                    </span>
+                    <span className="text-center text-[13px] font-extrabold leading-tight">{s.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            </>}
+          </div>
+        )}
+
+        {/* ---------- BRANDS ---------- */}
+        {tab === "brands" && (
+          <div className="space-y-4">
+            <h1 className="text-xl font-extrabold">{t("كل الماركات", "All brands")}</h1>
+            <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-3.5 text-[#93545F]">
+              <Icon d={P.search} size={18} />
+              <input aria-label={t("ابحث عن ماركة", "Search for brands")} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#3A3436] outline-none" placeholder={t("ابحث عن ماركة", "Search for brands")} value={bq} onChange={(e) => setBq(e.target.value)} />
+            </div>
+            {!bq.trim() && (
+              <section className="space-y-3">
+                <SectionTitle title={t("متاجر الماركات", "Brand stores")} />
+                <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                  {[
+                    { label: "Clarins", img: "/official/q02.jpg", go: () => { setKsel("b:CLARINS"); setTab("clarins"); } },
+                    { label: "Clinique", img: "/official/c03.jpg", go: () => { setKsel("b:CLINIQUE"); setTab("clarins"); } },
+                    { label: "Deborah", img: "/deborah/d01-hd.jpg", go: () => setTab("deborah") },
+                    { label: "Lattafa", img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
+                    { label: "ZIPPO", img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
+                  ].map((s) => (
+                    <button key={s.label} onClick={s.go} className="flex w-[150px] shrink-0 flex-col overflow-hidden rounded-[18px] border border-[#EFE3DF] bg-[#fff]">
+                      <span className="flex h-[170px] w-full items-center justify-center bg-gradient-to-b from-[#F3E4DF] to-[#fff] p-3">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={s.img} alt="" className="h-full w-full object-contain" />
+                      </span>
+                      <span dir="ltr" className="py-2.5 text-center text-[16px] font-extrabold tracking-[0.15em] text-[#3A3436]" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>{s.label.toUpperCase()}</span>
+                    </button>
+                  ))}
                 </div>
               </section>
             )}
-            </>}
+            <section className="space-y-3">
+              {!bq.trim() && <SectionTitle title={t("ماركات في الصيدلية", "Brands in focus")} />}
+              {store === null && loading}
+              <div className="grid grid-cols-3 gap-2.5">
+                {bcards.filter((b) => !bq.trim() || b.label.toUpperCase().includes(bq.trim().toUpperCase())).map((b) => <BrandTile key={b.key} b={b} />)}
+              </div>
+              {bq.trim() && bcards.every((b) => !b.label.toUpperCase().includes(bq.trim().toUpperCase())) && (
+                <p className="rounded-2xl border border-[#EFE3DF] bg-[#fff] p-4 text-center text-sm">{t("لم نجد هذه الماركة. جرّب البحث العام في الرئيسية.", "Brand not found. Try the main search on Home.")}</p>
+              )}
+            </section>
           </div>
         )}
 
@@ -735,7 +872,7 @@ export default function ShopHome() {
         {/* ---------- COSMETICS ---------- */}
         {tab === "cosmetics" && (
           <div className="space-y-3">
-            <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : listingTitle(cat) ?? t("التجميل والعناية", "Beauty & care")} back="categories" />
+            <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : listingTitle(cat) ?? t("التجميل والعناية", "Beauty & care")} back={cat.startsWith("b:") ? "brands" : "categories"} />
             <CosSwitcher />
             <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-3.5 text-[#93545F]">
               <Icon d={P.search} size={18} />
@@ -1071,12 +1208,16 @@ export default function ShopHome() {
       )}
 
       {/* ---------- bottom navigation ---------- */}
-      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-3 border-t border-[#EFE3DF] bg-[#fff] pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-5 border-t border-[#EFE3DF] bg-[#fff] pb-[env(safe-area-inset-bottom)]">
         {navItems.map((n) => (
           <button key={n.k} onClick={() => setTab(n.k)} aria-current={n.active ? "page" : undefined}
             className={`relative flex h-[68px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${n.active ? "text-[#93545F]" : "text-[#6B6163]"}`}>
-            <Icon d={n.d} size={22} />
+            <span className="relative">
+              <Icon d={n.d} size={22} />
+              {!!n.badge && <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#93545F] px-1 text-[10px] font-extrabold text-white">{n.badge}</span>}
+            </span>
             {n.label}
+            {n.active && <span className="absolute inset-x-5 top-0 h-[3px] rounded-b-full bg-[#93545F]" />}
           </button>
         ))}
       </nav>
