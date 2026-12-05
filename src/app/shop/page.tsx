@@ -607,10 +607,6 @@ export default function ShopHome() {
             <Link href="/shop/chat" aria-label={t("الإشعارات والطلبات", "Notifications & orders")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] text-[#3A3436]">
               <Icon d={P.bell} size={20} />
             </Link>
-            <button onClick={() => setTab("cart")} aria-label={`${t("السلة", "Cart")} ${count}`} className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#93545F] text-white">
-              <Icon d={P.cart} size={20} />
-              {count > 0 && <span className="absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#3A3436] px-1 text-[11px] font-extrabold text-white">{count}</span>}
-            </button>
           </div>
         </div>
       </header>
@@ -828,7 +824,7 @@ export default function ShopHome() {
               </section>
             )}
             <section className="space-y-3">
-              {!bq.trim() && <SectionTitle title={t("ماركات في الصيدلية", "Brands in focus")} />}
+              {!bq.trim() && <SectionTitle title={t("ماركت كارلينك", "CareLink Market")} />}
               {store === null && loading}
               <div className="grid grid-cols-3 gap-2.5">
                 {bcards.filter((b) => !bq.trim() || b.label.toUpperCase().includes(bq.trim().toUpperCase())).map((b) => <BrandTile key={b.key} b={b} />)}
