@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCustomerSession, unauthorized } from "@/lib/customerAuth";
-import { COSMETICS, COSMETIC_CATEGORIES } from "@/lib/cosmetics";
+import { COSMETICS, COSMETIC_CATEGORIES, SECTIONS, BRANDS, inListing } from "@/lib/cosmetics";
+
+// Brands that actually have products, biggest first (computed once).
+const BRAND_LIST = BRANDS.map((b) => ({ key: `b:${b.key}`, label: b.label, n: COSMETICS.filter((i) => b.re.test(i.raw.toUpperCase())).length }))
+  .filter((b) => b.n > 0).sort((a, b) => b.n - a.n).map(({ key, label }) => ({ key, label }));
 
 const PAGE = 40;
 
@@ -21,7 +25,7 @@ export async function GET(req: NextRequest) {
 
   const terms = q.split(/\s+/).filter(Boolean);
   const all = COSMETICS.filter((i) =>
-    terms.length ? terms.every((t) => i.name.toUpperCase().includes(t)) : i.cat === cat
+    terms.length ? terms.every((t) => i.name.toUpperCase().includes(t)) : inListing(i, cat)
   ).sort((a, b) => Number(!!b.image) - Number(!!a.image));
 
   // Resolve a page against the live database: only products that still exist and are in stock.
@@ -64,7 +68,8 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    categories: COSMETIC_CATEGORIES,
+    categories: [...SECTIONS.map(({ key, label }) => ({ key, label })), ...COSMETIC_CATEGORIES.filter((c) => c.key !== "food")],
+    brands: BRAND_LIST,
     items: out,
     nextOffset: cursor < all.length ? cursor : null,
   });

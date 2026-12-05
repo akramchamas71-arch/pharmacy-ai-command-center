@@ -80,8 +80,8 @@ export default function ShopHome() {
   const router = useRouter();
   const COS_TABS: Tab[] = ["cosmetics", "lattafa", "zippo", "deborah", "clarins"];
   const { t, lang } = useLang();
-  const COS_EN: Record<string, string> = { skin: "Skin care", makeup: "Makeup", perfume: "Fragrance & deo", hair: "Hair", baby: "Baby & milk", body: "Personal care", dental: "Dental", devices: "Devices & supplies", food: "Food" };
-  const COS_AR: Record<string, string> = { skin: "العناية بالبشرة", makeup: "المكياج", perfume: "العطور ومزيلات العرق", hair: "العناية بالشعر", baby: "حليب الأطفال والطفل", body: "العناية الشخصية", dental: "الأسنان", devices: "أجهزة ومستلزمات", food: "أغذية" };
+  const COS_EN: Record<string, string> = { shampoo: "Shampoo", haircolor: "Hair dye", diapers: "Diapers", milk: "Baby milk", bottles: "Bottles & pacifiers", men: "Men's care", women: "Women's care", skin: "Skin care", makeup: "Makeup", perfume: "Fragrance & deo", hair: "Hair", baby: "Baby & milk", body: "Personal care", dental: "Dental", devices: "Devices & supplies", food: "Food" };
+  const COS_AR: Record<string, string> = { shampoo: "الشامبو", haircolor: "صبغة الشعر", diapers: "الحفاضات", milk: "حليب الأطفال", bottles: "الرضاعات والمصّاصات", men: "العناية للرجل", women: "العناية للمرأة", skin: "العناية بالبشرة", makeup: "المكياج", perfume: "العطور ومزيلات العرق", hair: "العناية بالشعر", baby: "حليب الأطفال والطفل", body: "العناية الشخصية", dental: "الأسنان", devices: "أجهزة ومستلزمات", food: "أغذية" };
   const DEB_EN: Record<string, string> = { face: "Face", eyes: "Eyes", lips: "Lips", nails: "Nails" };
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTabRaw] = useState<Tab>("home");
@@ -150,6 +150,7 @@ export default function ShopHome() {
 
   // cosmetics catalog
   const [cats, setCats] = useState<{ key: string; label: string }[]>([]);
+  const [cbrands, setCbrands] = useState<{ key: string; label: string }[]>([]);
   const [cat, setCat] = useState("skin");
   const [cq, setCq] = useState("");
   const [citems, setCitems] = useState<CItem[] | null>(null);
@@ -240,10 +241,11 @@ export default function ShopHome() {
   async function loadCosmetics(c: string, term: string, offset: number) {
     setCloading(true);
     try {
-      const d = await shopFetch<{ categories: { key: string; label: string }[]; items: CItem[]; nextOffset: number | null }>(
+      const d = await shopFetch<{ categories: { key: string; label: string }[]; brands?: { key: string; label: string }[]; items: CItem[]; nextOffset: number | null }>(
         `/api/shop/cosmetics?cat=${encodeURIComponent(c)}&q=${encodeURIComponent(term)}&offset=${offset}`
       );
       setCats(d.categories);
+      if (d.brands) setCbrands(d.brands);
       setCitems((prev) => (offset > 0 && prev ? [...prev, ...d.items] : d.items));
       setCnext(d.nextOffset);
     } catch {
@@ -257,6 +259,15 @@ export default function ShopHome() {
     if (tab === "cosmetics" && citems === null) loadCosmetics(cat, cq.trim().length >= 2 ? cq.trim() : "", 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
+
+  useEffect(() => {
+    if ((tab === "categories" || tab === "home") && cbrands.length === 0) {
+      shopFetch<{ brands?: { key: string; label: string }[]; categories: { key: string; label: string }[] }>("/api/shop/cosmetics?cat=__brands")
+        .then((d) => { if (d.brands) setCbrands(d.brands); setCats(d.categories); }).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab]);
+  const listingTitle = (k: string) => k.startsWith("b:") ? cbrands.find((b) => b.key === k)?.label ?? k.slice(2) : (lang === "en" ? COS_EN[k] : COS_AR[k]);
 
   function openCosmetics(c: string, term = "") {
     setCat(c);
@@ -456,23 +467,23 @@ export default function ShopHome() {
   ];
 
   const BRANDS: [string, () => void][] = [
-    ["CeraVe", () => openCosmetics("skin", "CERAVE")],
-    ["La Roche-Posay", () => openCosmetics("skin", "LRP")],
-    ["Bioderma", () => openCosmetics("skin", "BIODERMA")],
-    ["Avène", () => openCosmetics("skin", "AVENE")],
-    ["Vichy", () => openCosmetics("skin", "VICHY")],
-    ["Ducray", () => openCosmetics("skin", "DUCRAY")],
-    ["SVR", () => openCosmetics("skin", "SVR")],
+    ["CeraVe", () => openCosmetics("b:CERAVE")],
+    ["La Roche-Posay", () => openCosmetics("b:LAROCHEPOSAY")],
+    ["Bioderma", () => openCosmetics("b:BIODERMA")],
+    ["Avène", () => openCosmetics("b:AVNE")],
+    ["Vichy", () => openCosmetics("b:VICHY")],
+    ["Ducray", () => openCosmetics("b:DUCRAY")],
+    ["SVR", () => openCosmetics("b:SVR")],
     ["Clarins", () => { setKsel("b:CLARINS"); setTab("clarins"); }],
     ["Clinique", () => { setKsel("b:CLINIQUE"); setTab("clarins"); }],
-    ["L’Oréal", () => openCosmetics("skin", "LOREAL")],
-    ["Garnier", () => openCosmetics("skin", "GARNIER")],
-    ["Maybelline", () => openCosmetics("makeup", "MAYBELLINE")],
+    ["L’Oréal", () => openCosmetics("b:LORAL")],
+    ["Garnier", () => openCosmetics("b:GARNIER")],
+    ["Maybelline", () => openCosmetics("b:MAYBELLINE")],
     ["Deborah", () => setTab("deborah")],
     [t("لطافة", "Lattafa"), () => setTab("lattafa")],
     ["ZIPPO", () => setTab("zippo")],
-    ["Novalac", () => openCosmetics("baby", "NOVALAC")],
-    ["Optimal", () => openCosmetics("baby", "OPTIMAL")],
+    ["Novalac", () => openCosmetics("b:NOVALAC")],
+    ["Optimal", () => openCosmetics("b:OPTIMAL")],
   ];
 
   const navItems: { k: Tab; label: string; d: string; active: boolean }[] = [
@@ -657,6 +668,14 @@ export default function ShopHome() {
               {[...sections,
                 { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg", go: () => { setKsel("ALL"); setTab("clarins"); } },
                 { key: "deborah", label: "Deborah", img: "/deborah/d01-hd.jpg", go: () => setTab("deborah") },
+                { key: "shampoo", label: t("الشامبو", "Shampoo"), img: "/official/owner/ketoral-shampoo.jpg", go: () => openCosmetics("shampoo") },
+                { key: "haircolor", label: t("صبغة الشعر", "Hair dye"), img: "/official/owner/garnier-cn-6-3.jpg", go: () => openCosmetics("haircolor") },
+                { key: "diapers", label: t("الحفاضات", "Diapers"), img: "/official/web3/k0.jpg", go: () => openCosmetics("diapers") },
+                { key: "milk", label: t("حليب الأطفال", "Baby milk"), img: "/official/owner/aptamil-ar-400.jpg", go: () => openCosmetics("milk") },
+                { key: "bottles", label: t("الرضاعات والمصّاصات", "Bottles & pacifiers"), img: "/official/optimal/770.jpg", go: () => openCosmetics("bottles") },
+                { key: "men", label: t("العناية للرجل", "Men's care"), img: "/official/carepanel/c88.jpg", go: () => openCosmetics("men") },
+                { key: "women", label: t("العناية للمرأة", "Women's care"), img: "/official/private/p0.jpg", go: () => openCosmetics("women") },
+                { key: "food", label: t("الأغذية", "Food"), img: "/official/owner/castania-fruits-nuts.jpg", go: () => openCosmetics("food") },
                 { key: "body", label: t("العناية الشخصية", "Personal care"), img: "/official/vichy/v17.jpg", go: () => openCosmetics("body") },
                 { key: "dental", label: t("الأسنان", "Dental"), img: "/official/optimal/32.jpg", go: () => openCosmetics("dental") },
                 { key: "devices", label: t("أجهزة ومستلزمات", "Devices & supplies"), img: "/official/optimal/13.jpg", go: () => openCosmetics("devices") },
@@ -669,6 +688,17 @@ export default function ShopHome() {
                 </button>
               ))}
             </div>
+            {cbrands.length > 0 && (
+              <section className="space-y-2.5">
+                <h2 className="text-lg font-extrabold">{t("الشركات", "Brands")}</h2>
+                <div className="flex flex-wrap gap-2" dir="ltr">
+                  {[["Clarins", () => { setKsel("b:CLARINS"); setTab("clarins"); }], ["Clinique", () => { setKsel("b:CLINIQUE"); setTab("clarins"); }], ["Deborah", () => setTab("deborah")], ["Lattafa", () => setTab("lattafa")], ["ZIPPO", () => setTab("zippo")]].map(([l, go]) => (
+                    <button key={l as string} onClick={go as () => void} className={chip(false)}>{l as string}</button>
+                  ))}
+                  {cbrands.map((b) => <button key={b.key} onClick={() => openCosmetics(b.key)} className={chip(false)}>{b.label}</button>)}
+                </div>
+              </section>
+            )}
             </>}
           </div>
         )}
@@ -705,7 +735,7 @@ export default function ShopHome() {
         {/* ---------- COSMETICS ---------- */}
         {tab === "cosmetics" && (
           <div className="space-y-3">
-            <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : (lang === "en" ? COS_EN[cat] : COS_AR[cat]) ?? t("التجميل والعناية", "Beauty & care")} back="categories" />
+            <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : listingTitle(cat) ?? t("التجميل والعناية", "Beauty & care")} back="categories" />
             <CosSwitcher />
             <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-3.5 text-[#93545F]">
               <Icon d={P.search} size={18} />
@@ -721,6 +751,13 @@ export default function ShopHome() {
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                 {cats.map((c) => (
                   <button key={c.key} className={chip(cat === c.key)} onClick={() => { setCat(c.key); setCitems(null); loadCosmetics(c.key, "", 0); }}>{lang === "en" ? COS_EN[c.key] ?? c.label : COS_AR[c.key] ?? c.label}</button>
+                ))}
+              </div>
+            )}
+            {cq.trim().length < 2 && cbrands.length > 0 && (
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" dir="ltr">
+                {cbrands.map((b) => (
+                  <button key={b.key} className={chip(cat === b.key)} onClick={() => { setCat(b.key); setCitems(null); loadCosmetics(b.key, "", 0); }}>{b.label}</button>
                 ))}
               </div>
             )}

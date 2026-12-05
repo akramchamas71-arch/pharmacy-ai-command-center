@@ -40,6 +40,49 @@ export const COSMETIC_CATEGORIES: { key: string; label: string }[] = [
   { key: "food", label: "🥣 أغذية" },
 ];
 
+/**
+ * Shop sections the owner asked for (5 Dec 2026), cutting across the stock categories by product name:
+ * shampoo, hair dye, food, diapers, men's care (Durex, sprays, razors), women's care (Private, Always,
+ * razors), baby milk and feeding bottles. An item may sit in more than one section.
+ */
+const MEN = /DUREX|CONDOM|SENSINITY|SNIPER|\bSURE\b|SHAV|AFTER ?SHAVE|\bAXE\b|\bMEN\b|\bMAN\b|HOMME|\bBIC\b|\bDORCA\b|\bASTOR\b|GILLET+E|BLUE ?(II|2|3)|MACH ?3|RAZOR|BLADE/;
+const WOMEN_ONLY = /VENUS|LADY|WOMEN|FEMME|PINK/;
+export const SECTIONS: { key: string; label: string; test: (i: CosmeticItem) => boolean }[] = [
+  { key: "shampoo", label: "🧴 الشامبو", test: (i) => /SHAMP|SHAPOO|SHAMPOING/.test(i.raw.toUpperCase()) },
+  { key: "haircolor", label: "🎨 صبغة الشعر", test: (i) => /KOLESTON|COLOR NAT|COLOU?R NATURALS|EXCELLENCE|CASTING|PALETTE|HAIR COLOU?R|DEXE|HENNA|IGORA|PREFERENCE|NUTRISSE|OLIA\b/.test(i.raw.toUpperCase()) },
+  { key: "diapers", label: "🧷 الحفاضات", test: (i) => /DIAPER|COUCHE|HAPPIES|PAMPERS|HUGGIES|MOLFIX|BUMBLE|\bPANTS\b|ADULT DIAP/.test(i.raw.toUpperCase()) && !/WIPE|LINGETTE|RASH|CREAM|CREME|BALM|SPRAY|OINT/.test(i.raw.toUpperCase()) },
+  { key: "milk", label: "🍼 حليب الأطفال", test: (i) => /APTAMIL|NOVALAC|BEBELAC|\bNAN\b|SIMILAC|GUIGOZ|BLEDILAC|MODILAC|NUTRILON|ENFAMIL|COMPLAIT|NIDO|BIOMIL|ISOMIL|ALFARE|NEOCATE|PRONUTRA|\bHIPP\b/.test(i.raw.toUpperCase()) },
+  { key: "bottles", label: "🍼 الرضاعات والمصّاصات", test: (i) => i.cat === "baby" && /BIBERON|BOTTLE|NIPPLE|TEAT|TETINE|PACIF|SUCETTE|MAMILLA|FEEDER|SIPPY|ORTHODON/.test(i.raw.toUpperCase()) && !/WATER BOTTLE|STAINLESS/.test(i.raw.toUpperCase()) },
+  { key: "men", label: "🧔 العناية للرجل", test: (i) => { const r = i.raw.toUpperCase(); return MEN.test(r) && !WOMEN_ONLY.test(r) && !/TOOTH|DENT/.test(r); } },
+  { key: "women", label: "👩 العناية للمرأة", test: (i) => { const r = i.raw.toUpperCase(); return /PRIVATE|ALWAYS|\bNANA\b|KOTEX|INTIM|SANITARY|PANTY ?LINER|TAMPON/.test(r) || (WOMEN_ONLY.test(r) && /RAZOR|BLADE|GILLET+E|VENUS|SHAV|\bBIC\b|DORCA|VIEL/.test(r)); } },
+  { key: "food", label: "🥣 الأغذية", test: (i) => i.cat === "food" },
+];
+
+/** One shop tab per brand (owner, 5 Dec 2026). Matched on the product name. */
+export const BRANDS: { key: string; label: string; re: RegExp }[] = ([
+  ["OPTIMAL", "Optimal"], ["LOREAL|L'OREAL|ELVIVE", "L’Oréal"], ["MAYBELLINE", "Maybelline"], ["GARNIER|ULTRA DOUX|COLOR NAT", "Garnier"],
+  ["SAMOA", "Samoa"], ["NIVEA", "Nivea"], ["KOLESTON|WELLA", "Wella Koleston"], ["HAPPIES", "Happies"], ["BEESLINE", "Beesline"],
+  ["PRIVATE", "Private"], ["AVENE", "Avène"], ["CLEO.?DENT", "Cleo-Dent"], ["DOVE", "Dove"], ["COSMALINE", "Cosmaline"],
+  ["SENSODYNE", "Sensodyne"], ["COLGATE", "Colgate"], ["VICHY", "Vichy"], ["GILLET+E", "Gillette"], ["ECLADERM", "Ecladerm"],
+  ["VASELINE", "Vaseline"], ["NANA", "Nana"], ["BIODERMA", "Bioderma"], ["DUCRAY", "Ducray"], ["REXONA", "Rexona"],
+  ["LRP|LA ROCHE", "La Roche-Posay"], ["SVR", "SVR"], ["MANDY", "Mandy"], ["NOVALAC", "Novalac"], ["PARODONTAX", "Parodontax"],
+  ["APTAMIL", "Aptamil"], ["CERAVE", "CeraVe"], ["MALIZIA", "Malizia"], ["HUGGIES", "Huggies"], ["NEUTROGENA", "Neutrogena"],
+  ["AFRODITA", "Afrodita"], ["CANDEREL", "Canderel"], ["FORAMEN", "Foramen"], ["JOHNSON|J&J", "Johnson’s"], ["MUSTELA", "Mustela"],
+  ["VIEL", "Viel"], ["LISTERINE", "Listerine"], ["VEET", "Veet"], ["EUCERIN", "Eucerin"], ["MIXA", "Mixa"], ["TUBBEES", "Tubbees"],
+  ["DUREX", "Durex"], ["PANTENE", "Pantene"], ["AXE\\b", "Axe"], ["NIDO", "Nido"], ["CERELAC", "Cerelac"], ["ALWAYS", "Always"],
+  ["PAMPERS", "Pampers"], ["KLORANE", "Klorane"], ["SEBAMED", "Sebamed"], ["BEPANTHEN", "Bepanthen"], ["ADERMA|A-DERMA", "A-Derma"],
+] as [string, string][]).map(([re, label]) => ({ key: label.toUpperCase().replace(/[^A-Z]/g, ""), label, re: new RegExp(`(^|[^A-Z])(${re})`) }));
+
+/** Items of a shop listing key: a stock category, a section key, or "b:<brand key>". */
+export function inListing(i: CosmeticItem, key: string) {
+  if (key.startsWith("b:")) {
+    const b = BRANDS.find((x) => x.key === key.slice(2));
+    return !!b && b.re.test(i.raw.toUpperCase());
+  }
+  const s = SECTIONS.find((x) => x.key === key);
+  return s ? s.test(i) : i.cat === key;
+}
+
 const ALL_COSMETICS = catalog as CosmeticItem[];
 /**
  * DEBORAH and LATTAFA have their own shop tabs (with their own photos and prices), so the owner asked
