@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import sellingPriceLists from "@/data/softpharm-selling-prices.json";
 import ownerPriceList from "@/data/owner-prices.json";
 import ownerImageList from "@/data/owner-images.json";
+import cosmeticsCatalog from "@/data/cosmetics-catalog.json";
 import { inferNames, type UnnamedRow } from "@/lib/softpharmNames";
 
 /**
@@ -68,6 +69,16 @@ const OWNER_PRICES = new Map<string, number>(
   Object.entries(ownerPriceList as Record<string, unknown>)
     .filter((e): e is [string, number] => typeof e[1] === "number")
     .map(([n, p]) => [norm(n), p])
+);
+
+/**
+ * Last resort for rows still at $0: the price the beauty catalog shows customers (owner, 6 Dec 2026 — items he had
+ * priced kept appearing under «بلا سعر» in the dashboard because SoftPharm and the selling list had none for them).
+ */
+const CATALOG_PRICES = new Map<string, number>(
+  (cosmeticsCatalog as { raw: string; price?: number | null }[])
+    .filter((i) => typeof i.price === "number" && i.price > 0)
+    .map((i) => [norm(i.raw), i.price as number])
 );
 
 async function d1(sql: string, params: string[] = []) {
@@ -163,8 +174,9 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       const sell = OWNER_PRICES.get(name) ?? sellingPrice(selling, name);
       // New rows: the selling price when known; otherwise SoftPharm's cost as a placeholder (as the original
       // import did) so the item is not shown free — replaced as soon as that pharmacy's price list arrives.
-      if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: sell ?? it.price }); continue; }
-      const price = sell ?? Number(row.price.toString());
+      if (!row) { creates.push({ productId: pid, branchId: branch.id, qtyOnHand: it.qty, price: sell ?? (it.price > 0 ? it.price : CATALOG_PRICES.get(name) ?? 0) }); continue; }
+      const cur = Number(row.price.toString());
+      const price = sell ?? (cur > 0 ? cur : CATALOG_PRICES.get(name) ?? cur);
       if (row.qtyOnHand !== it.qty || Number(row.price.toString()) !== price) {
         ops.push(prisma.inventory.update({ where: { id: row.id }, data: { qtyOnHand: it.qty, price } }));
         updated++;
@@ -180,12 +192,13 @@ export async function syncSoftpharm(): Promise<SyncReport[]> {
       }
     }
     // Selling prices also apply to rows that are out of stock today.
-    if (selling || OWNER_PRICES.size) {
+    if (selling || OWNER_PRICES.size || CATALOG_PRICES.size) {
       for (const row of inv) {
         if (seen.has(row.productId)) continue;
         const pn = productName.get(row.productId) ?? "";
-        const sell = OWNER_PRICES.get(pn) ?? sellingPrice(selling, pn);
-        if (sell !== undefined && Number(row.price.toString()) !== sell) {
+        const cur = Number(row.price.toString());
+        const sell = OWNER_PRICES.get(pn) ?? sellingPrice(selling, pn) ?? (cur > 0 ? undefined : CATALOG_PRICES.get(pn));
+        if (sell !== undefined && cur !== sell) {
           ops.push(prisma.inventory.update({ where: { id: row.id }, data: { price: sell } }));
           updated++;
         }
