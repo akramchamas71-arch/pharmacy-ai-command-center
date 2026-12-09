@@ -22,6 +22,7 @@ const SECTIONS: { key: string; label: string; img: string }[] = [
   { key: "pharmacy", label: "الأدوية", img: "/official/lrp/l11.jpg" },
   { key: "lattafa", label: "العطور (لطافة)", img: "/lattafa/LAT-5846.jpg" },
   { key: "zippo", label: "نظارات ZIPPO", img: "/zippo/OB21-22.jpg" },
+  { key: "original", label: "✨ عطور أصلية", img: "/official/owner/orig-lancome-la-vie-est-belle.jpg" },
   { key: "perfume", label: "عطور ومزيلات", img: "/lattafa/LAT-5846.jpg" },
   { key: "baby", label: "حليب الأطفال والطفل", img: "/official/novalac/n00.jpg" },
   { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg" },
@@ -137,7 +138,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       .filter((c) => (miss === "img" ? !c.image : miss === "price" ? !c.price : true));
     cards = f.slice(0, page * PAGE); more = f.length > cards.length || rows.length === page * PAGE + 200; total = f.length;
   } else if (sec) {
-    const list = COSMETICS.filter((i) => i.cat === sec && hit(`${i.name} ${(i.raws ?? [i.raw]).join(" ")}`))
+    const list = COSMETICS.filter((i) => (sec === "original" ? !!i.original : i.cat === sec) && hit(`${i.name} ${(i.raws ?? [i.raw]).join(" ")}`))
       .sort((a, b) => Number(!!b.image) - Number(!!a.image));
     const pre = miss === "img" ? list.filter((i) => !i.image) : list;
     // Resolve against live stock in pages, like the app (only items that exist and are in stock).
