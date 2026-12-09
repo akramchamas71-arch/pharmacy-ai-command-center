@@ -499,7 +499,7 @@ export default function ShopHome() {
     { key: "hair", label: t("العناية بالشعر", "Hair care"), img: "/official/loreal/t48.jpg", go: () => openCosmetics("hair") },
     { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
     { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
-    { key: "original", label: t("عطور أصلية", "Designer perfumes"), img: "/official/owner/orig-lancome-la-vie-est-belle.jpg", go: () => openCosmetics("original") },
+    { key: "original", label: t("عطور أصلية", "Designer perfumes"), img: "/official/owner/mla-own-op14.jpg", go: () => openCosmetics("original") },
     { key: "eyewear", label: t("النظارات", "Eyewear"), img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
     { key: "baby", label: t("حليب الأطفال والطفل", "Baby milk & care"), img: "/official/novalac/n00.jpg", go: () => openCosmetics("baby") },
   ];

@@ -22,7 +22,7 @@ const SECTIONS: { key: string; label: string; img: string }[] = [
   { key: "pharmacy", label: "الأدوية", img: "/official/lrp/l11.jpg" },
   { key: "lattafa", label: "العطور (لطافة)", img: "/lattafa/LAT-5846.jpg" },
   { key: "zippo", label: "نظارات ZIPPO", img: "/zippo/OB21-22.jpg" },
-  { key: "original", label: "✨ عطور أصلية", img: "/official/owner/orig-lancome-la-vie-est-belle.jpg" },
+  { key: "original", label: "✨ عطور أصلية", img: "/official/owner/mla-own-op14.jpg" },
   { key: "perfume", label: "عطور ومزيلات", img: "/lattafa/LAT-5846.jpg" },
   { key: "baby", label: "حليب الأطفال والطفل", img: "/official/novalac/n00.jpg" },
   { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg" },
