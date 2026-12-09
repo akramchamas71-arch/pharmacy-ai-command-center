@@ -38,7 +38,8 @@ export async function GET(req: NextRequest) {
       type: p.type,
       imageUrl: p.imageUrl,
       available: available.has(p.id),
-      price: priceOf.get(p.id) ?? null,
+      // Medicine prices may not be shown to customers (owner, 9 Dec 2026): only cosmetics carry a price.
+      price: p.type === "COSMETIC" ? priceOf.get(p.id) ?? null : null,
     })),
   });
 }
@@ -89,6 +90,6 @@ async function browse(req: NextRequest) {
       })
     : [];
   const priceOf = lowestPrices(stock);
-  for (const p of out) p.price = priceOf.get(p.id) ?? null;
+  for (const p of out) p.price = p.type === "COSMETIC" ? priceOf.get(p.id) ?? null : null;
   return NextResponse.json({ products: out, nextOffset: more ? offset : null });
 }

@@ -26,6 +26,8 @@ export interface CosmeticItem {
   raws?: string[];
   /** Optional: items with the same group are one product even when their names differ a lot. */
   group?: string;
+  /** Genuine designer perfume (owner, 9 Dec 2026): listed in the «عطور أصلية» tab. */
+  original?: boolean;
 }
 
 export const COSMETIC_CATEGORIES: { key: string; label: string }[] = [
@@ -56,6 +58,7 @@ export const SECTIONS: { key: string; label: string; test: (i: CosmeticItem) => 
   { key: "men", label: "🧔 العناية للرجل", test: (i) => { const r = i.raw.toUpperCase(); return MEN.test(r) && !WOMEN_ONLY.test(r) && !/TOOTH|DENT/.test(r); } },
   { key: "women", label: "👩 العناية للمرأة", test: (i) => { const r = i.raw.toUpperCase(); return /PRIVATE|ALWAYS|\bNANA\b|KOTEX|INTIM|SANITARY|PANTY ?LINER|TAMPON/.test(r) || (WOMEN_ONLY.test(r) && /RAZOR|BLADE|GILLET+E|VENUS|SHAV|\bBIC\b|DORCA|VIEL/.test(r)); } },
   { key: "food", label: "🥣 الأغذية", test: (i) => i.cat === "food" },
+  { key: "original", label: "✨ عطور أصلية", test: (i) => !!i.original },
 ];
 
 /** One shop tab per brand (owner, 5 Dec 2026). Matched on the product name. */
@@ -145,6 +148,7 @@ const SUBS: Sub[] = [
   { key: "hairmask", ar: "بلسم وماسك", en: "Conditioner & masks", test: inCat(["hair"], /CONDITION|APRES|APRÈS|MASK|MASQUE|BALSAM|LEAVE|HAIR FOOD/, /SHAMP/) },
   { key: "haircolor", ar: "صبغة الشعر", en: "Hair dye", test: has(/KOLESTON|COLOR NAT|COLOU?R NATURALS|EXCELLENCE|CASTING|PALETTE|HAIR COLOU?R|DEXE|HENNA|IGORA|PREFERENCE|NUTRISSE|OLIA\b/) },
   { key: "hairoil", ar: "زيوت وتصفيف", en: "Oils & styling", test: inCat(["hair"], /OIL|HUILE|SERUM|SPRAY|GEL|WAX|CREAM|CREME|MOUSSE|LOTION/, /SHAMP|CONDITION|MASK|MASQUE|KOLESTON|COLOR|COLOUR/) },
+  { key: "originalperfume", ar: "عطور أصلية", en: "Designer perfumes", test: (i) => !!i.original },
   { key: "deodorant", ar: "مزيلات العرق", en: "Deodorants", test: inCat(["perfume", "body"], /DEO|ROLL ?ON|ANTI.?PERS|STICK/) },
   { key: "bodycare", ar: "لوشن وغسول الجسم", en: "Body lotion & wash", test: inCat(["body"], /LOTION|BODY|SHOWER|DOUCHE|SOAP|SAVON|WASH|BATH|HAND|FOOT|PIED|MAIN/, /RAZOR|BLADE|WAX|STRIP|DEO/) },
   { key: "depilation", ar: "إزالة الشعر", en: "Hair removal", test: inCat(["body", "devices", "skin"], /WAX|STRIP|DEPIL|ÉPIL|EPIL|VEET|VIEL|HAIR REMOV|CIRE|\bNAIR\b/, /BROW|LASH/) },
@@ -164,7 +168,7 @@ const STORE_GROUPS: { key: string; ar: string; en: string; subs: string[] }[] = 
   { key: "skin", ar: "العناية بالبشرة", en: "Skincare", subs: ["sunscreen", "serum", "moisturizer", "cleanser", "facemask", "eyecare"] },
   { key: "makeup", ar: "المكياج", en: "Makeup", subs: ["lips", "foundation", "eyes", "nails"] },
   { key: "hair", ar: "العناية بالشعر", en: "Haircare", subs: ["shampoo", "hairmask", "haircolor", "hairoil"] },
-  { key: "body", ar: "العناية الشخصية", en: "Personal care", subs: ["men", "women", "deodorant", "depilation", "bodycare"] },
+  { key: "body", ar: "العناية الشخصية", en: "Personal care", subs: ["originalperfume", "men", "women", "deodorant", "depilation", "bodycare"] },
   { key: "baby", ar: "الأم والطفل", en: "Mother & baby", subs: ["milk", "bottles", "diapers", "babycare"] },
   { key: "dental", ar: "صحة الفم والأسنان", en: "Oral care", subs: ["toothpaste", "toothbrush", "mouthwash"] },
   { key: "health", ar: "الصحة والتغذية", en: "Health & food", subs: ["devices", "food"] },

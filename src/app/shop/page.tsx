@@ -43,7 +43,7 @@ const C = {
 /** Display fields for any cart line / product card. */
 function view(l: CartLine) {
   switch (l.kind) {
-    case "pharmacy": return { img: l.product.image ?? null, brand: l.product.brand ?? "", name: l.product.name, sub: "", price: l.product.price ?? null };
+    case "pharmacy": return { img: l.product.image ?? null, brand: l.product.brand ?? "", name: l.product.name, sub: "", price: l.product.type === "COSMETIC" ? l.product.price ?? null : null }; // no medicine prices (owner, 9 Dec 2026)
     case "lattafa": return { img: l.item.image, brand: l.item.brand, name: l.item.name, sub: l.item.size, price: l.item.price as number | null };
     case "deborah": return { img: l.item.image, brand: "DEBORAH", name: l.item.name, sub: l.item.shades ?? "", price: l.item.price as number | null };
     case "clarins": return { img: l.item.image, brand: l.item.brand ?? "CLARINS", name: l.item.name, sub: l.item.shades ?? "", price: l.item.price as number | null };
@@ -82,7 +82,7 @@ export default function ShopHome() {
   const COS_TABS: Tab[] = ["cosmetics", "lattafa", "zippo", "deborah", "clarins"];
   const { t, lang } = useLang();
   const COS_EN: Record<string, string> = { shampoo: "Shampoo", haircolor: "Hair dye", diapers: "Diapers", milk: "Baby milk", bottles: "Bottles & pacifiers", men: "Men's care", women: "Women's care", skin: "Skin care", makeup: "Makeup", perfume: "Fragrance & deo", hair: "Hair", baby: "Baby & milk", body: "Personal care", dental: "Dental", devices: "Devices & supplies", food: "Food" };
-  const COS_AR: Record<string, string> = { shampoo: "الشامبو", haircolor: "صبغة الشعر", diapers: "الحفاضات", milk: "حليب الأطفال", bottles: "الرضاعات والمصّاصات", men: "العناية للرجل", women: "العناية للمرأة", skin: "العناية بالبشرة", makeup: "المكياج", perfume: "العطور ومزيلات العرق", hair: "العناية بالشعر", baby: "حليب الأطفال والطفل", body: "العناية الشخصية", dental: "الأسنان", devices: "أجهزة ومستلزمات", food: "أغذية" };
+  const COS_AR: Record<string, string> = { shampoo: "الشامبو", haircolor: "صبغة الشعر", diapers: "الحفاضات", milk: "حليب الأطفال", bottles: "الرضاعات والمصّاصات", men: "العناية للرجل", women: "العناية للمرأة", skin: "العناية بالبشرة", makeup: "المكياج", perfume: "العطور ومزيلات العرق", original: "عطور أصلية", hair: "العناية بالشعر", baby: "حليب الأطفال والطفل", body: "العناية الشخصية", dental: "الأسنان", devices: "أجهزة ومستلزمات", food: "أغذية" };
   const DEB_EN: Record<string, string> = { face: "Face", eyes: "Eyes", lips: "Lips", nails: "Nails" };
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTabRaw] = useState<Tab>("home");
@@ -499,6 +499,7 @@ export default function ShopHome() {
     { key: "hair", label: t("العناية بالشعر", "Hair care"), img: "/official/loreal/t48.jpg", go: () => openCosmetics("hair") },
     { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
     { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
+    { key: "original", label: t("عطور أصلية", "Designer perfumes"), img: "/official/owner/orig-lancome-la-vie-est-belle.jpg", go: () => openCosmetics("original") },
     { key: "eyewear", label: t("النظارات", "Eyewear"), img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
     { key: "baby", label: t("حليب الأطفال والطفل", "Baby milk & care"), img: "/official/novalac/n00.jpg", go: () => openCosmetics("baby") },
   ];
@@ -869,7 +870,6 @@ export default function ShopHome() {
         {tab === "cosmetics" && (
           <div className="space-y-3">
             <PageHead title={cq.trim().length >= 2 ? `${t("نتائج", "Results")}: ${cq.trim()}` : listingTitle(cat) ?? t("التجميل والعناية", "Beauty & care")} back={cat.startsWith("b:") ? "brands" : "categories"} />
-            <CosSwitcher />
             <div className="flex h-12 items-center gap-2.5 rounded-2xl border-[1.5px] border-[#E8CFCB] bg-[#fff] px-3.5 text-[#93545F]">
               <Icon d={P.search} size={18} />
               <input aria-label={t("ابحث في القسم", "Search this section")} className="h-full min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#3A3436] outline-none" placeholder={t("ابحث: Avène، La Roche، شامبو، SPF...", "Search: Avène, La Roche, shampoo, SPF...")} value={cq} onChange={(e) => onCosmeticSearch(e.target.value)} />
@@ -880,14 +880,14 @@ export default function ShopHome() {
                 <button onClick={() => onCosmeticSearch("")} className="rounded-full bg-[#F6E9E7] px-3 py-1.5 text-[13px] font-bold text-[#93545F]" aria-label={t("إزالة البحث", "Remove search")}>{cq.trim()} ✕</button>
               </div>
             )}
-            {cq.trim().length < 2 && (
+            {false && cq.trim().length < 2 && (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                 {cats.map((c) => (
                   <button key={c.key} className={chip(cat === c.key)} onClick={() => { setCat(c.key); setCitems(null); loadCosmetics(c.key, "", 0); }}>{lang === "en" ? COS_EN[c.key] ?? c.label : COS_AR[c.key] ?? c.label}</button>
                 ))}
               </div>
             )}
-            {cq.trim().length < 2 && cbrands.length > 0 && (
+            {false && cq.trim().length < 2 && cbrands.length > 0 && (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" dir="ltr">
                 {cbrands.map((b) => (
                   <button key={b.key} className={chip(cat === b.key)} onClick={() => { setCat(b.key); setCitems(null); loadCosmetics(b.key, "", 0); }}>{b.label}</button>
@@ -919,7 +919,6 @@ export default function ShopHome() {
         {tab === "deborah" && (
           <div className="space-y-3">
             <PageHead title="Deborah Milano" sub={t("مستحضرات تجميل إيطالية", "Italian makeup")} back="categories" />
-            <CosSwitcher />
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               <button className={chip(dsel === "ALL")} onClick={() => setDsel("ALL")}>{t("الكل", "All")}</button>
               {dcat.map((c) => (
@@ -940,7 +939,6 @@ export default function ShopHome() {
         {tab === "clarins" && (
           <div className="space-y-3">
             <PageHead title="Clarins · Clinique" sub={t("مستحضرات فرنسية أصلية", "Authentic French beauty")} back="categories" />
-            <CosSwitcher />
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
               <button className={chip(ksel === "ALL")} onClick={() => setKsel("ALL")}>{t("الكل", "All")}</button>
               <button className={chip(ksel === "b:CLARINS")} onClick={() => setKsel("b:CLARINS")}>Clarins</button>
@@ -963,7 +961,6 @@ export default function ShopHome() {
         {tab === "lattafa" && (
           <div className="space-y-3">
             <PageHead title={t("العطور — لطافة", "Fragrances — Lattafa")} back="categories" />
-            <CosSwitcher />
             <input className={input} placeholder={t("ابحث عن عطر: Yara، Asad، Khamrah...", "Search a perfume: Yara, Asad, Khamrah...")} value={lq} onChange={(e) => { setLq(e.target.value); setShown(40); }} />
             {!lq && (
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
@@ -995,7 +992,6 @@ export default function ShopHome() {
           return (
             <div className="space-y-3">
               <PageHead title={t("نظارات ZIPPO", "ZIPPO eyewear")} sub={t("قراءة · فلتر أزرق · شمسية · Polarized", "Reading · Blue light · Sun · Polarized")} back="categories" />
-              <CosSwitcher />
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                 {cats.map(([k, label]) => <button key={k} className={chip(zsel === k)} onClick={() => { setZsel(k); setShown(40); }}>{label}</button>)}
               </div>
@@ -1295,7 +1291,6 @@ export default function ShopHome() {
             {p.available ? <span className="font-bold text-[#93545F]">{t("متوفر", "Available")}</span> : <span className="text-amber-700">{t("نتحقق من توفره", "Checking availability")}</span>}
             {RX(p.type) && <span className="ms-1 rounded-full bg-[#F6E9E7] px-2 font-bold text-[#8C5A4F]">{t("بوصفة", "Rx")}</span>}
           </p>
-          {p.price != null && <p className="text-[15px] font-extrabold text-[#93545F]">{usd(p.price)}</p>}
         </button>
         {CTRL(p.type) ? (
           <Link href="/shop/chat" className="shrink-0 rounded-xl border border-[#E8CFCB] px-3 py-2 text-xs font-extrabold text-[#93545F]">{t("تواصل مع الصيدلي", "Ask pharmacist")}</Link>
