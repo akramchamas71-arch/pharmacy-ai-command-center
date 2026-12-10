@@ -29,7 +29,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
       {/^G-[A-Z0-9]+$/.test(GA) && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
-          <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}',{anonymize_ip:true});`}</Script>
+          <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}',{anonymize_ip:true});addEventListener('error',function(e){gtag('event','exception',{description:String(e.message||'error').slice(0,150),fatal:false})});addEventListener('unhandledrejection',function(e){gtag('event','exception',{description:String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,150),fatal:false})});`}</Script>
         </>
       )}
       <LangProvider>

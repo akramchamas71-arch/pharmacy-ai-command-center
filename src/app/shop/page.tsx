@@ -41,6 +41,11 @@ const C = {
 };
 
 /** Display fields for any cart line / product card. */
+/** Google Analytics events (no-op until GA_MEASUREMENT_ID is set in Railway). */
+function ga(event: string, params: Record<string, unknown> = {}) {
+  try { (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", event, params); } catch {}
+}
+
 function view(l: CartLine) {
   switch (l.kind) {
     case "pharmacy": return { img: l.product.image ?? null, brand: l.product.brand ?? "", name: l.product.name, sub: "", price: l.product.type === "COSMETIC" ? l.product.price ?? null : null }; // no medicine prices (owner, 9 Dec 2026)
@@ -89,7 +94,12 @@ export default function ShopHome() {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [favs, setFavs] = useState<CartLine[]>([]);
   const [detail, setDetail] = useState<{ line: CartLine; images?: string[]; avail?: string | null } | null>(null);
-  const setTab = (k: Tab) => { setTabRaw(k); if (typeof window !== "undefined") window.scrollTo({ top: 0 }); };
+  const setTab = (k: Tab) => {
+    setTabRaw(k);
+    if (typeof window !== "undefined") window.scrollTo({ top: 0 });
+    ga("page_view", { page_title: `shop:${k}`, page_location: `${location.origin}/shop/${k}` });
+    if (k === "cart") ga("view_cart");
+  };
 
   // pharmacy search
   const [q, setQ] = useState("");
@@ -196,6 +206,7 @@ export default function ShopHome() {
 
   useEffect(() => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }, [cart]);
   useEffect(() => { try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch {} }, [favs]);
+  useEffect(() => { if (detail) ga("view_item", { items: [{ item_id: detail.line.key, item_name: view(detail.line).name, item_category: detail.line.kind }] }); }, [detail]);
 
   useEffect(() => {
     if ((tab === "lattafa" || tab === "search") && !catalog) {
@@ -327,6 +338,7 @@ export default function ShopHome() {
     if (gtimer.current) clearTimeout(gtimer.current);
     if (v.trim().length < 2) { setGPharm([]); setGCos([]); return; }
     gtimer.current = setTimeout(async () => {
+      ga("search", { search_term: v.trim() });
       setGBusy(true);
       const term = v.trim();
       const [ph, co] = await Promise.all([
@@ -340,6 +352,7 @@ export default function ShopHome() {
   }
 
   function addLine(line: CartLine) {
+    ga("add_to_cart", { items: [{ item_id: line.key, item_name: view(line).name, item_category: line.kind }] });
     setCart((c) => {
       const ex = c.find((l) => l.key === line.key);
       return ex ? c.map((l) => (l.key === line.key ? { ...l, qty: Math.min(20, l.qty + 1) } : l)) : [...c, { ...line, qty: 1 }];
@@ -387,6 +400,7 @@ export default function ShopHome() {
   const unpriced = cart.some((l) => view(l).price == null);
 
   async function submit() {
+    ga("begin_checkout", { items_count: count });
     setBusy(true);
     setError(null);
     try {
@@ -400,6 +414,7 @@ export default function ShopHome() {
           prescription: needsRx ? rxImage : undefined,
         },
       });
+      ga("place_order", { items_count: count, lines: cart.length });
       setCart([]);
       router.push("/shop/chat");
     } catch (e) {
