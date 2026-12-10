@@ -19,7 +19,7 @@ const SECTIONS: { key: string; label: string; img: string }[] = [
   { key: "makeup", label: "التجميل", img: "/deborah/d01-hd.jpg" },
   { key: "skin", label: "العناية بالبشرة", img: "/official/cerave/cv05.jpg" },
   { key: "hair", label: "العناية بالشعر", img: "/official/loreal/t48.jpg" },
-  { key: "pharmacy", label: "الأدوية", img: "/official/lrp/l11.jpg" },
+  { key: "pharmacy", label: "الصيدلية", img: "/official/lrp/l11.jpg" },
   { key: "lattafa", label: "العطور (لطافة)", img: "/lattafa/LAT-5846.jpg" },
   { key: "zippo", label: "نظارات ZIPPO", img: "/zippo/OB21-22.jpg" },
   { key: "original", label: "✨ عطور أصلية", img: "/official/owner/mla-own-op14.jpg" },

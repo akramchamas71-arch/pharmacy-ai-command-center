@@ -45,6 +45,17 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             </Link>
           );
         })}
+        {/* Google Analytics for the CareLink shop (owner, 10 Dec 2026) */}
+        <a
+          href="https://analytics.google.com/analytics/web/"
+          target="_blank"
+          rel="noreferrer"
+          onClick={onNavigate}
+          className="pop-nav flex items-center gap-2.5 rounded-2xl border border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        >
+          <span className="text-base leading-none">📈</span>
+          إحصاءات الزوار ↗
+        </a>
       </nav>
 
       <div className="border-t border-[#EFE4E0] p-4">

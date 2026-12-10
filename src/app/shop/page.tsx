@@ -16,7 +16,7 @@ function tipIndex(offset = 0) {
   return ((day % TIPS.length) + TIPS.length) % TIPS.length;
 }
 
-interface Product { id: string; name: string; brand: string | null; type: string; available: boolean; price?: number | null; image?: string | null }
+interface Product { id: string; name: string; brand: string | null; type: string; available: boolean; price?: number | null; image?: string | null; /** from the cosmetics/goods catalog (not a medicine) */ catalog?: boolean }
 interface DItem { id: string; name: string; cat: string; price: number; image: string; brand?: string; shades?: string | null; images?: string[]; inStock?: boolean }
 interface CItem { id: string; name: string; type: string; price: number | null; image: string | null; available: boolean }
 interface LItem { id: string; brand: string; brandKey: string; name: string; size: string; price: number; isNew: boolean; image: string | null; diopters?: string[]; code?: string | null }
@@ -48,7 +48,7 @@ function ga(event: string, params: Record<string, unknown> = {}) {
 
 function view(l: CartLine) {
   switch (l.kind) {
-    case "pharmacy": return { img: l.product.image ?? null, brand: l.product.brand ?? "", name: l.product.name, sub: "", price: l.product.type === "COSMETIC" ? l.product.price ?? null : null }; // no medicine prices (owner, 9 Dec 2026)
+    case "pharmacy": return { img: l.product.image ?? null, brand: l.product.brand ?? "", name: l.product.name, sub: "", price: l.product.catalog || l.product.type === "COSMETIC" ? l.product.price ?? null : null }; // no medicine prices (owner, 9 Dec 2026)
     case "lattafa": return { img: l.item.image, brand: l.item.brand, name: l.item.name, sub: l.item.size, price: l.item.price as number | null };
     case "deborah": return { img: l.item.image, brand: "DEBORAH", name: l.item.name, sub: l.item.shades ?? "", price: l.item.price as number | null };
     case "clarins": return { img: l.item.image, brand: l.item.brand ?? "CLARINS", name: l.item.name, sub: l.item.shades ?? "", price: l.item.price as number | null };
@@ -512,7 +512,7 @@ export default function ShopHome() {
     { key: "makeup", label: t("التجميل", "Makeup"), img: "/deborah/d01-hd.jpg", go: () => openCosmetics("makeup") },
     { key: "skin", label: t("العناية بالبشرة", "Skin care"), img: "/official/cerave/cv05.jpg", go: () => openCosmetics("skin") },
     { key: "hair", label: t("العناية بالشعر", "Hair care"), img: "/official/loreal/t48.jpg", go: () => openCosmetics("hair") },
-    { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
+    { key: "pharmacy", label: t("الصيدلية", "Pharmacy"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
     { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
     { key: "original", label: t("عطور أصلية", "Designer perfumes"), img: "/official/owner/mla-own-op14.jpg", go: () => openCosmetics("original") },
     { key: "eyewear", label: t("النظارات", "Eyewear"), img: "/zippo/OB21-22.jpg", go: () => setTab("zippo") },
@@ -583,7 +583,7 @@ export default function ShopHome() {
                         <SectionTitle title={t("التجميل والعناية", "Beauty & care")} />
                         <Grid>
                           {gLocal.map((l) => <Card key={l.key} line={l} />)}
-                          {gCos.slice(0, 20).map((i) => <Card key={i.id} avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image }, qty: 1 }} />)}
+                          {gCos.slice(0, 20).map((i) => <Card key={i.id} avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image, catalog: true }, qty: 1 }} />)}
                         </Grid>
                       </div>
                     )}
@@ -639,7 +639,7 @@ export default function ShopHome() {
             {tab === "home" && store && store.length > 0 && (
               <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
                 {[...store.map((g) => ({ key: g.key, label: lang === "en" ? g.en : g.ar, img: g.subs[0]?.image ?? null, go: () => openGroup(g.key) })),
-                  { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
+                  { key: "pharmacy", label: t("الصيدلية", "Pharmacy"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
                   { key: "perfume", label: t("العطور", "Fragrances"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") }].map((g) => (
                   <button key={g.key} onClick={g.go} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5">
                     <span className="flex h-[64px] w-[64px] items-center justify-center overflow-hidden rounded-full border-2 border-[#E8CFCB] bg-[#fff]">
@@ -697,7 +697,7 @@ export default function ShopHome() {
                     <SectionTitle title={title} action={t("عرض الكل", "See all")} onAction={() => openCosmetics(k)} />
                     <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
                       {homeRows[k].map((i) => (
-                        <div key={i.id} className="w-[158px] shrink-0"><Card avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image }, qty: 1 }} /></div>
+                        <div key={i.id} className="w-[158px] shrink-0"><Card avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image, catalog: true }, qty: 1 }} /></div>
                       ))}
                     </div>
                   </section>
@@ -789,7 +789,7 @@ export default function ShopHome() {
               <h2 className="px-5 pb-3 pt-5 text-end text-[24px] font-extrabold tracking-[0.12em] text-[#93545F]">{t("متاجر خاصة", "Special shops")}</h2>
               <div className="flex gap-3 overflow-x-auto px-4 pb-5">
                 {[
-                  { key: "pharmacy", label: t("الأدوية", "Medicines"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
+                  { key: "pharmacy", label: t("الصيدلية", "Pharmacy"), img: "/official/lrp/l11.jpg", go: () => setTab("pharmacy") },
                   { key: "lattafa", label: t("عطور لطافة", "Lattafa perfumes"), img: "/lattafa/LAT-5846.jpg", go: () => setTab("lattafa") },
                   { key: "clarins", label: "Clarins · Clinique", img: "/official/q02.jpg", go: () => { setKsel("ALL"); setTab("clarins"); } },
                   { key: "deborah", label: "Deborah", img: "/deborah/d01-hd.jpg", go: () => setTab("deborah") },
@@ -855,7 +855,7 @@ export default function ShopHome() {
         {/* ---------- PHARMACY ---------- */}
         {tab === "pharmacy" && (
           <div className="space-y-3">
-            <PageHead title={t("الأدوية", "Medicines")} sub={t("ابحث بالاسم — الأدوية بوصفة تحتاج صورة الوصفة", "Search by name — prescription medicines need a photo of the prescription")} back="categories" />
+            <PageHead title={t("الصيدلية", "Pharmacy")} sub={t("ابحث بالاسم — الأدوية بوصفة تحتاج صورة الوصفة", "Search by name — prescription medicines need a photo of the prescription")} back="categories" />
             <input className={input} placeholder={t("ابحث في الصيدلية بالاسم...", "Search the pharmacy by name...")} value={q} onChange={(e) => onSearch(e.target.value)} />
             {searching && loading}
             {!searching && q.trim().length >= 2 && results.length === 0 && (
@@ -918,7 +918,7 @@ export default function ShopHome() {
             )}
             <Grid>
               {(citems ?? []).map((i) => (
-                <Card key={i.id} avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image }, qty: 1 }} />
+                <Card key={i.id} avail={t("متوفر", "Available")} line={{ kind: "pharmacy", key: `p-${i.id}`, product: { id: i.id, name: i.name, brand: null, type: i.type, available: true, price: i.price, image: i.image, catalog: true }, qty: 1 }} />
               ))}
             </Grid>
             {cnext !== null && citems && citems.length > 0 && (
