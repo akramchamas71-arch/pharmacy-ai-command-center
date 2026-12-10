@@ -20,16 +20,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Google Analytics for the customer shop only (owner, 10 Dec 2026). Set GA_MEASUREMENT_ID (G-XXXX) in Railway; nothing loads without it. */
+/** Google Analytics for the customer shop only (owner, 10 Dec 2026). Set GA_MEASUREMENT_ID (G-…, GT-… or the GTM-… Google tag id) in Railway; nothing loads without it. */
 const GA = (process.env.GA_MEASUREMENT_ID ?? "").trim();
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="shop-ui min-h-[100dvh] bg-[#FBF6F3] text-[#3A3436]">
-      {/^G-[A-Z0-9]+$/.test(GA) && (
+      {/^(G|GT|GTM)-[A-Z0-9]+$/.test(GA) && (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
-          <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}',{anonymize_ip:true});addEventListener('error',function(e){gtag('event','exception',{description:String(e.message||'error').slice(0,150),fatal:false})});addEventListener('unhandledrejection',function(e){gtag('event','exception',{description:String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,150),fatal:false})});`}</Script>
+          <Script src={GA.startsWith("GTM-") ? `https://www.googletagmanager.com/gtm.js?id=${GA}` : `https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
+          <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());${GA.startsWith("GTM-") ? "" : `gtag('config','${GA}',{anonymize_ip:true});`}addEventListener('error',function(e){gtag('event','exception',{description:String(e.message||'error').slice(0,150),fatal:false})});addEventListener('unhandledrejection',function(e){gtag('event','exception',{description:String((e.reason&&e.reason.message)||e.reason||'rejection').slice(0,150),fatal:false})});`}</Script>
         </>
       )}
       <LangProvider>
