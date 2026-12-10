@@ -152,56 +152,7 @@ export default function DashboardHomePage() {
             <StatCard label="جاهزة للتوصيل" value={readyOrders?.length ?? 0} tone="info" />
           </>
         )}
-        {can(PERMISSION_KEYS.INVENTORY_READ) && alerts && (
-          <>
-            <StatCard
-              label="نفدت من المخزون"
-              value={alerts.outOfStock.length}
-              tone={alerts.outOfStock.length > 0 ? "danger" : "success"}
-            />
-            <StatCard
-              label="مخزون منخفض"
-              value={alerts.lowStock.length}
-              tone={alerts.lowStock.length > 0 ? "warning" : "success"}
-            />
-          </>
-        )}
-        {can(PERMISSION_KEYS.WHATSAPP_SEND) && conversations && (
-          <>
-            <StatCard label="محادثات واتساب مفتوحة" value={conversations.length} tone="brand" />
-            <StatCard
-              label="بحاجة لتدخل بشري"
-              value={conversations.filter((c) => c.assignedAgent === "HUMAN").length}
-              tone="warning"
-            />
-          </>
-        )}
-      </div>
-
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {can(PERMISSION_KEYS.INVENTORY_READ) && alerts && (
-          <Card>
-            <CardHeader title="تنبيهات المخزون" subtitle="أهم الأصناف التي تحتاج متابعة" action={<Link href="/dashboard/inventory" className="text-xs font-semibold text-brand-600 hover:underline">عرض الكل ←</Link>} />
-            <CardBody className="space-y-2">
-              {alerts.outOfStock.length === 0 && alerts.lowStock.length === 0 ? (
-                <p className="py-6 text-center text-sm text-slate-400">لا توجد تنبيهات حالياً — كل شيء على ما يرام ✓</p>
-              ) : (
-                [...alerts.outOfStock.slice(0, 4), ...alerts.lowStock.slice(0, 4)].slice(0, 6).map((item) => (
-                  <div key={item.id} className="flex items-center justify-between rounded-2xl bg-slate-50 px-3 py-2 text-sm">
-                    <div>
-                      <p className="font-medium text-slate-700">{item.product.name}</p>
-                      <p className="text-xs text-slate-400">{item.branch.name}</p>
-                    </div>
-                    <Badge tone={item.qtyOnHand - item.qtyReserved <= 0 ? "danger" : "warning"}>
-                      {item.qtyOnHand - item.qtyReserved <= 0 ? "نفد" : `متبقي ${item.qtyOnHand - item.qtyReserved}`}
-                    </Badge>
-                  </div>
-                ))
-              )}
-            </CardBody>
-          </Card>
-        )}
-
+        {/* «تنبيهات المخزون» removed from the home page (owner, 10 Dec 2026) — still on /dashboard/inventory */}
         {can(PERMISSION_KEYS.ORDERS_READ) && (
           <Card>
             <CardHeader title="طلبات بانتظار التأكيد" action={<Link href="/dashboard/orders" className="text-xs font-semibold text-brand-600 hover:underline">عرض الكل ←</Link>} />
