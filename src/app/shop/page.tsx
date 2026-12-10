@@ -528,7 +528,6 @@ export default function ShopHome() {
     { k: "home", label: t("الرئيسية", "Home"), d: P.home, active: tab === "home" || tab === "search" },
     { k: "categories", label: t("الأقسام", "Sections"), d: P.grid, active: tab === "categories" || tab === "pharmacy" || (COS_TABS.includes(tab) && !cat.startsWith("b:")) },
     { k: "brands", label: t("الماركات", "Brands"), d: P.tag, active: tab === "brands" || (tab === "cosmetics" && cat.startsWith("b:")) },
-    { k: "cart", label: t("السلة", "Cart"), d: P.cart, active: tab === "cart", badge: count },
     { k: "account", label: t("حسابي", "Account"), d: P.user, active: tab === "account" || tab === "consult" || tab === "tips" },
   ];
 
@@ -605,9 +604,10 @@ export default function ShopHome() {
               <Icon d={P.heart} size={20} fill={tab === "favorites" ? "currentColor" : "none"} />
               {favs.length > 0 && <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#93545F]" />}
             </button>
-            <Link href="/shop/chat" aria-label={t("الإشعارات والطلبات", "Notifications & orders")} className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] text-[#3A3436]">
-              <Icon d={P.bell} size={20} />
-            </Link>
+            <button onClick={() => setTab("cart")} aria-label={t("السلة", "Cart")} className={`relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E8DAD5] bg-[#fff] ${tab === "cart" ? "text-[#93545F]" : "text-[#3A3436]"}`}>
+              <Icon d={P.cart} size={20} />
+              {count > 0 && <span className="absolute -left-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#93545F] px-1 text-[11px] font-bold text-white">{count}</span>}
+            </button>
           </div>
         </div>
       </header>
@@ -1120,6 +1120,7 @@ export default function ShopHome() {
               </div>
             </div>
             {([
+              [P.bell, t("الإشعارات", "Notifications"), () => router.push("/shop/chat")],
               [P.chat, t("طلباتي ومحادثتي", "My orders & chat"), () => router.push("/shop/chat")],
               [P.pulse, t("استشارة مجانية", "Free consultation"), () => setTab("consult")],
               [P.bulb, t("معلومة صحية كل يوم", "A health tip every day"), () => setTab("tips")],
@@ -1200,7 +1201,7 @@ export default function ShopHome() {
       )}
 
       {/* ---------- bottom navigation ---------- */}
-      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-5 border-t border-[#EFE3DF] bg-[#fff] pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t("التنقل الرئيسي", "Main navigation")} className="fixed inset-x-0 bottom-0 z-30 mx-auto grid max-w-md grid-cols-4 border-t border-[#EFE3DF] bg-[#fff] pb-[env(safe-area-inset-bottom)]">
         {navItems.map((n) => (
           <button key={n.k} onClick={() => setTab(n.k)} aria-current={n.active ? "page" : undefined}
             className={`relative flex h-[68px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${n.active ? "text-[#93545F]" : "text-[#6B6163]"}`}>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { ShopSW } from "./ShopSW";
 import { Splash } from "./Splash";
 import { LangProvider } from "./i18n";
@@ -19,9 +20,18 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Google Analytics for the customer shop only (owner, 10 Dec 2026). Set GA_MEASUREMENT_ID (G-XXXX) in Railway; nothing loads without it. */
+const GA = (process.env.GA_MEASUREMENT_ID ?? "").trim();
+
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="shop-ui min-h-[100dvh] bg-[#FBF6F3] text-[#3A3436]">
+      {/^G-[A-Z0-9]+$/.test(GA) && (
+        <>
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA}`} strategy="afterInteractive" />
+          <Script id="ga" strategy="afterInteractive">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA}',{anonymize_ip:true});`}</Script>
+        </>
+      )}
       <LangProvider>
       <ShopSW />
       <Splash />
